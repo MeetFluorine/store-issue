@@ -20,7 +20,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cfd4dc;border-ra
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.hidden{display:none}.warn{background:#fffaeb;border:1px solid #fedf89;padding:12px;border-radius:12px;margin-bottom:14px}
 @media(max-width:640px){main{padding:14px}header,nav{padding-left:14px;padding-right:14px}}
 </style></head><body>
-<header><div><h1>Issue Tracker</h1><p>Outward, S2W, delivery and IT issue pendency</p></div><span class="badge" id="modeBadge">Demo mode</span></header>
+<header><div><h1>Issue Tracker</h1><p>Outward, S2W, delivery and IT issue pendency</p></div><span class="badge" id="modeBadge">Live · Supabase</span></header>
 <nav id="nav"></nav>
 <main>
 <div id="demoWarn" class="warn hidden"><b>Demo mode:</b> Supabase is not configured in <code>config.js</code>. Entries are saved only in this browser (localStorage).</div>
@@ -42,10 +42,11 @@ const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.cre
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
 function saveLocal(){localStorage.setItem('issueTrackerEntries',JSON.stringify(entries))}
-async function load(){ if(sb){const {data,error}=await sb.from('issue_entries').select('*').order('created_at',{ascending:false}); if(error){alert('Supabase load error: '+error.message);entries=[]}else entries=data||[]; $('#modeBadge').textContent='Live · Supabase';}
- else{entries=JSON.parse(localStorage.getItem('issueTrackerEntries')||'[]');$('#demoWarn').classList.remove('hidden');}
+function fromRow(r){const d=r.data||{};return {id:r.id,category:r.category,store_name:r.store_name,status:r.status,fields:d.fields||{},serials:r.serials||[],system_serials:d.system_serials||[],physical_serials:d.physical_serials||[],created_at:r.created_at,updated_at:r.updated_at};}
+async function load(){ if(sb){const {data,error}=await sb.from('issue_entries').select('*').order('created_at',{ascending:false}); if(error){alert('Supabase load error: '+error.message);entries=[]}else entries=(data||[]).map(fromRow); $('#modeBadge').textContent='Live · Supabase';}
+ else{entries=JSON.parse(localStorage.getItem('issueTrackerEntries')||'[]');$('#modeBadge').textContent='Demo mode';$('#demoWarn').classList.remove('hidden');}
  renderNav();render();}
-async function persist(e){ if(sb){const row={id:e.id,category:e.category,store_name:e.store_name,status:e.status,fields:e.fields,serials:e.serials||[],system_serials:e.system_serials||[],physical_serials:e.physical_serials||[],updated_at:new Date().toISOString()};const {error}=await sb.from('issue_entries').upsert(row);if(error)throw error;} }
+async function persist(e){ if(sb){const row={id:e.id,category:e.category,store_name:e.store_name,status:e.status,data:{fields:e.fields||{},system_serials:e.system_serials||[],physical_serials:e.physical_serials||[]},serials:e.serials||[],updated_at:new Date().toISOString()};const {error}=await sb.from('issue_entries').upsert(row);if(error)throw error;} }
 async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
 function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CATS).map(([k,v])=>[k,v.label]),['report','Generate Report']];
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${current===k?'active':''} ${k==='report'?'gold':''}" onclick="go('${k}')">${l}</button>`).join('');}
