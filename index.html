@@ -14,9 +14,9 @@ button,input,select,textarea{font:inherit}
 aside{width:250px;flex:0 0 250px;background:#fff;border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;z-index:20;padding:22px 14px;overflow-y:auto}
 .brand{padding:2px 10px 18px}.logo{height:34px;width:auto;display:block;max-width:190px;object-fit:contain;object-position:left}.side-sub{color:var(--mut);font-size:13px;margin-top:7px;font-weight:500}
 nav{display:flex;flex-direction:column;gap:3px}nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;color:var(--mut);border-radius:10px;padding:10px 11px;cursor:pointer;font-weight:500;transition:background .15s,color .15s}
-nav button:hover{background:#F1F5F9;color:var(--navy)}nav button.active{background:#E3ECFB;color:var(--navy);font-weight:600}
+nav button:hover{background:#F1F5F9;color:var(--navy)}nav button.active{background:#E3ECFB;color:var(--dark);font-weight:600;box-shadow:inset 3px 0 0 var(--navy)}
 nav .nic{width:19px;height:19px;flex:0 0 19px;display:inline-flex}nav .nic svg{width:19px;height:19px}
-.navsep{border-top:1px solid var(--line);margin:12px 4px}
+.navsep{border-top:1px solid var(--line);margin:12px 4px}.side-sub2{color:#94A3B8;font-size:12px;margin-top:2px}aside{display:flex;flex-direction:column}.sidefoot{margin-top:auto;padding:16px 10px 2px;border-top:1px solid var(--line);color:#94A3B8;font-size:12px;line-height:1.6}
 .content{flex:1;min-width:0;margin-left:250px;padding:28px 34px 44px;max-width:1460px}
 .menuBtn{display:none;margin-bottom:14px}
 .scrim{display:none}
@@ -87,8 +87,9 @@ button.chip{cursor:pointer}.chip.pend{background:var(--pend-bg);color:var(--pend
 </style></head><body>
 <div class="app">
 <aside id="sidebar">
- <div class="brand"><img class="logo" src="shadowfax-logo.png" alt="Shadowfax"><div class="side-sub">Issue Tracker</div></div>
+ <div class="brand"><img class="logo" src="shadowfax-logo.png" alt="Shadowfax"><div class="side-sub">Issue Tracker</div><div class="side-sub2">A Shadowfax Tracker</div></div>
  <nav id="nav"></nav>
+<div class="sidefoot">v1.0.0<br>© Shadowfax</div>
 </aside>
 <div class="scrim" onclick="document.body.classList.remove('navopen')"></div>
 <div class="content">
