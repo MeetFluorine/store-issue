@@ -1,27 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Issue Tracker</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{--navy:#14213d;--gold:#c9a227;--bg:#f6f7f9;--card:#fff;--mut:#667085;--line:#e4e7ec;--ok:#067647;--bad:#b42318}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:#101828}
+*{box-sizing:border-box}b,strong{font-weight:600}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:#101828}
 header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-header h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#d0d5dd}.badge{background:var(--gold);color:#111;padding:6px 10px;border-radius:999px;font-weight:700;height:max-content}
+header{align-items:center}header h1{margin:0;font-size:23px;font-weight:600;letter-spacing:.1px}header p{margin:3px 0 0;color:#d0d5dd;font-size:14px}.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.logo{background:#fff;border-radius:10px;padding:6px 12px;height:48px;width:auto;display:block}
 nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-button,.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:650}
+button,.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500}
 button.active{background:var(--navy);color:#fff}button.gold{background:var(--gold);border-color:var(--gold)}button.primary{background:var(--navy);color:#fff}
 main{max-width:1240px;margin:auto;padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px #0000000d}
-.kpi{font-size:34px;font-weight:800}.mut{color:var(--mut)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cfd4dc;border-radius:10px;background:#fff}label{font-size:13px;font-weight:700;display:block;margin:10px 0 5px}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.entry{margin:12px 0}.store{color:var(--navy);font-weight:800;font-size:18px}
-.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef2ff;font-size:12px;font-weight:700}.pending{color:var(--bad)}.resolved{color:var(--ok)}
+.kpi{font-size:30px;font-weight:600}h2,h3{font-weight:600}.kpilabel{font-weight:500;color:var(--mut)}.mut{color:var(--mut)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cfd4dc;border-radius:10px;background:#fff}label{font-size:13px;font-weight:550;display:block;margin:10px 0 5px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.entry{margin:12px 0}.store{color:var(--navy);font-weight:650;font-size:17px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef2ff;font-size:12px;font-weight:600}.pending{color:var(--bad)}.resolved{color:var(--ok)}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.hidden{display:none}.warn{background:#fffaeb;border:1px solid #fedf89;padding:12px;border-radius:12px;margin-bottom:14px}
-.cathead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}.cathead h2{margin:0;font-size:28px}.icon{font-size:26px;background:#eef2ff;border-radius:12px;padding:10px}.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.chip{border-radius:12px;padding:10px 14px;font-weight:800;border:1px solid var(--line);background:#f8fafc}.chip.pend{background:#fffaeb;color:#b54708}.chip.done{background:#ecfdf3;color:#067647}.chip.cancel{background:#fef3f2;color:#b42318}.chip.total{background:#eef4ff;color:var(--navy)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:240px}.pillbtn{border-radius:999px;padding:10px 16px}.pillbtn.active{background:var(--navy);color:#fff}.catcard{cursor:pointer}.catcard:hover{border-color:var(--gold)}
+.cathead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}.cathead h2{margin:0;font-size:24px;font-weight:600}.icon{font-size:26px;background:#eef2ff;border-radius:12px;padding:10px}.chips{display:flex;gap:6px;flex-wrap:nowrap;margin-top:12px;white-space:nowrap}.chip{border-radius:10px;padding:7px 10px;font-weight:600;font-size:13px;border:1px solid var(--line);background:#f8fafc}.chip.pend{background:#fffaeb;color:#b54708}.chip.done{background:#ecfdf3;color:#067647}.chip.cancel{background:#fef3f2;color:#b42318}.chip.total{background:#eef4ff;color:var(--navy)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:240px}.pillbtn{border-radius:999px;padding:10px 16px}.pillbtn.active{background:var(--navy);color:#fff}.catcard{cursor:pointer}.catcard h3{margin:0 0 4px;font-size:16px}.catcard:hover{border-color:var(--gold)}
 @media(max-width:640px){main{padding:14px}header,nav{padding-left:14px;padding-right:14px}}
 </style></head><body>
-<header><div><h1>Issue Tracker</h1><p>Outward, S2W, delivery and IT issue pendency</p></div><span class="badge" id="modeBadge">Live · Supabase</span></header>
+<header><div class="brand"><img class="logo" src="shadowfax-logo.png" alt="Shadowfax"><div><h1>Issue Tracker</h1><p>A Shadowfax Tracker</p></div></div></header>
 <nav id="nav"></nav>
 <main>
 <div id="demoWarn" class="warn hidden"><b>Demo mode:</b> Supabase is not configured in <code>config.js</code>. Entries are saved only in this browser (localStorage).</div>
@@ -46,8 +47,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
 function saveLocal(){localStorage.setItem('issueTrackerEntries',JSON.stringify(entries))}
 function fromRow(r){const d=r.data||{};return {id:r.id,category:r.category,store_name:r.store_name,status:r.status,fields:d.fields||{},serials:r.serials||[],system_serials:d.system_serials||[],physical_serials:d.physical_serials||[],created_at:r.created_at,updated_at:r.updated_at};}
-async function load(){ if(sb){const {data,error}=await sb.from('issue_entries').select('*').order('created_at',{ascending:false}); if(error){alert('Supabase load error: '+error.message);entries=[]}else entries=(data||[]).map(fromRow); $('#modeBadge').textContent='Live · Supabase';}
- else{entries=JSON.parse(localStorage.getItem('issueTrackerEntries')||'[]');$('#modeBadge').textContent='Demo mode';$('#demoWarn').classList.remove('hidden');}
+async function load(){ if(sb){const {data,error}=await sb.from('issue_entries').select('*').order('created_at',{ascending:false}); if(error){alert('Supabase load error: '+error.message);entries=[]}else entries=(data||[]).map(fromRow);}
+ else{entries=JSON.parse(localStorage.getItem('issueTrackerEntries')||'[]');$('#demoWarn').classList.remove('hidden');}
  renderNav();render();}
 async function persist(e){ if(sb){const row={id:e.id,category:e.category,store_name:e.store_name,status:e.status,data:{fields:e.fields||{},system_serials:e.system_serials||[],physical_serials:e.physical_serials||[]},serials:e.serials||[],updated_at:new Date().toISOString()};const {error}=await sb.from('issue_entries').upsert(row);if(error)throw error;} }
 async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
@@ -59,7 +60,7 @@ function aging(e){const d=e.fields?.order_date;if(!d)return'';return Math.max(0,
 function render(){ if(current==='dashboard')return dashboard(); if(current==='report')return report(); category(current); }
 function dashboard(){const p=entries.filter(e=>!isResolved(e)).length,r=entries.length-p;
  $('#view').innerHTML=`<div class="row between"><h2>Dashboard</h2><input style="max-width:340px" placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashboardList()"></div>
- <div class="grid"><div class="card"><div class="kpi">${p}</div><b>Pending</b></div><div class="card"><div class="kpi">${r}</div><b>Resolved / Done</b></div><div class="card"><div class="kpi">${entries.length}</div><b>Total Entries</b></div></div>
+ <div class="grid"><div class="card"><div class="kpi">${p}</div><span class="kpilabel">Pending</span></div><div class="card"><div class="kpi">${r}</div><span class="kpilabel">Resolved / Done</span></div><div class="card"><div class="kpi">${entries.length}</div><span class="kpilabel">Total Entries</span></div></div>
  <h3>Categories</h3><div class="grid">${Object.entries(CATS).map(([k,v])=>{const a=entries.filter(e=>e.category===k);return `<div class="card catcard" onclick="go('${k}')"><h3>${ICON[k]} ${v.label}</h3><div class="chips"><span class="chip pend">${a.filter(e=>!isResolved(e)).length} Pending</span><span class="chip done">${a.filter(e=>isResolved(e)).length} Resolved</span><span class="chip total">${a.length} Total Entries</span></div></div>`}).join('')}</div>
  <h3>Entries</h3><div id="dashList"></div>`;dashboardList();}
 function dashboardList(){const q=search.toLowerCase();const a=entries.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
