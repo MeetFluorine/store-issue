@@ -182,16 +182,16 @@ function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CAT
 function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='';document.body.classList.remove('navopen');renderNav();render()}
 function isResolved(e){return ['Resolved','Delivered','Inward Done'].includes(e.status)}
 function activeEntries(){return entries.filter(e=>!e.deleted_at)}
-function isOpen(e){return !isResolved(e)&&e.status!=='Cancelled'}
-function issueDate(e){const f=e.fields||{};const d=f.receiving_date||f.dispatch_date||f.order_date||(e.created_at||'').slice(0,10);const t=d?new Date(d+'T00:00:00'):null;return t&&!isNaN(t)?t:null}
+function isOpen(e){return !isResolved(e)}
+function issueDate(e){const f=e.fields||{};const field={outward:'receiving_date',s2w:'dispatch_date',short:'receiving_date',notdelivery:'order_date'}[e.category];const d=field?f[field]:null;if(d){const t=new Date(d+'T00:00:00');if(!isNaN(t))return t}if(e.created_at){const c=new Date(e.created_at);if(!isNaN(c))return new Date(c.getFullYear(),c.getMonth(),c.getDate())}return null}
 function ageDays(e){const d=issueDate(e);if(!d)return null;const end=e.resolved_at?new Date(e.resolved_at):new Date();return Math.max(0,Math.floor((end-d)/86400000))}
 function dueDate(e){const d=issueDate(e);if(!d)return null;const x=new Date(d);x.setDate(x.getDate()+(SLA_DAYS[e.category]||3));return x}
 function fmtDate(d){return d?d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):''}
 function isOverdue(e){const d=dueDate(e);return isOpen(e)&&d&&new Date()>new Date(d.getTime()+86399999)}
-function ageBadge(e){const a=ageDays(e);if(a===null)return'';if(isResolved(e))return `<span class="agebadge">Resolved in ${a} day${a===1?'':'s'}</span>`;if(e.status==='Cancelled')return `<span class="agebadge warn">Age ${a} days · Cancelled</span>`;const cls=a>=15?'critical':a>=8?'old':a>=3?'warn':'';return `<span class="agebadge ${cls}">Age ${a} day${a===1?'':'s'}${isOverdue(e)?' · Overdue':''}</span>`}
+function ageBadge(e){const a=ageDays(e);if(a===null)return'';if(isResolved(e))return `<span class="agebadge">Resolved in ${a} day${a===1?'':'s'}</span>`;if(e.status==='Cancelled')return `<span class="agebadge warn">Age ${a} day${a===1?'':'s'} · Cancelled${isOverdue(e)?' · Overdue':''}</span>`;const cls=a>=15?'critical':a>=8?'old':a>=3?'warn':'';return `<span class="agebadge ${cls}">Age ${a} day${a===1?'':'s'}${isOverdue(e)?' · Overdue':''}</span>`}
 function enteredByName(){try{return localStorage.getItem('issueTrackerEnteredBy')||''}catch(err){return''}}
 function sortOldest(a){return a.slice().sort((x,y)=>{const ox=isOpen(x)?0:1,oy=isOpen(y)?0:1;if(ox!==oy)return ox-oy;return (ageDays(y)??-1)-(ageDays(x)??-1)})}
-function aging(e){const d=e.fields?.order_date;if(!d)return'';return Math.max(0,Math.floor((Date.now()-new Date(d))/86400000))+' days'}
+function aging(e){const a=ageDays(e);return a===null?'':a+' days'}
 function render(){ if(current==='dashboard')return dashboard(); if(current==='report')return report(); category(current); }
 function dashboard(){const act=activeEntries();const p=act.filter(e=>isOpen(e)).length,r=act.filter(e=>isResolved(e)).length;
  const snTotal=act.reduce((n,e)=>n+entrySNCount(e),0);
@@ -200,16 +200,16 @@ function dashboard(){const act=activeEntries();const p=act.filter(e=>isOpen(e)).
  $('#view').innerHTML=`<div class="pagehead"><div><h1>Dashboard</h1><p>Track and manage delivery issues at a glance. Rajasthan stores only.</p></div>
  <div class="searchbox">${ICON.search}<input placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashboardList()"></div></div>
  <div class="kpigrid">
-  <div class="kpicard"><span class="kpiicon pend">${ICON.clock}</span><div><div class="kpi">${p}</div><div class="kpilabel">Pending (Cancelled not counted)</div></div></div>
-  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${r}</div><div class="kpilabel">Resolved / Done</div></div></div>
-  <div class="kpicard"><span class="kpiicon total">${ICON.layers}</span><div><div class="kpi">${act.length}</div><div class="kpilabel">Total Entries</div></div></div></div>
+  <div class="kpicard"><span class="kpiicon total">${ICON.layers}</span><div><div class="kpi">${p}</div><div class="kpilabel">Total Open Cases</div></div></div>
+  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${r}</div><div class="kpilabel">Resolved (incl. Inward Done)</div></div></div>
+  <div class="kpicard"><span class="kpiicon pend">${ICON.clock}</span><div><div class="kpi">${p}</div><div class="kpilabel">Pending (incl. Cancelled)</div></div></div></div>
  <h3 class="sec">Aging — Open Issues</h3><div class="agegrid">
   <div class="agecard"><div class="n">${bucket(0,2)}</div><div class="l">0–2 days</div></div>
   <div class="agecard"><div class="n">${bucket(3,7)}</div><div class="l">3–7 days</div></div>
   <div class="agecard old"><div class="n">${bucket(8,14)}</div><div class="l">8–14 days</div></div>
   <div class="agecard critical"><div class="n">${bucket(15,99999)}</div><div class="l">15+ days</div></div></div>
  <p class="mut" style="margin:8px 2px 0">Overdue (past SLA due date): <b class="${open.some(isOverdue)?'overdue':''}">${open.filter(isOverdue).length}</b> · Oldest open case is shown first in Entries.</p>
- <h3 class="sec">Categories</h3><div class="catgrid">${Object.entries(CATS).map(([k,v])=>{const a=act.filter(e=>e.category===k);return `<div class="catcard" onclick="go('${k}')"><div class="top"><span class="caticon c-${k}">${ICON[k]}</span><h3>${v.label}</h3><span class="arrow">›</span></div><div class="chips"><span class="chip pend">${a.filter(e=>isOpen(e)).length} Pending</span><span class="chip done">${a.filter(e=>isResolved(e)).length} Resolved</span>${k==='s2w'?`<span class="chip cancel">${a.filter(e=>e.status==='Cancelled').length} Cancelled</span>`:''}<span class="chip total">${a.length} Total</span></div></div>`}).join('')}</div>
+ <h3 class="sec">Categories</h3><div class="catgrid">${Object.entries(CATS).map(([k,v])=>{const a=act.filter(e=>e.category===k);return `<div class="catcard" onclick="go('${k}')"><div class="top"><span class="caticon c-${k}">${ICON[k]}</span><h3>${v.label}</h3><span class="arrow">›</span></div><div class="chips"><span class="chip pend">${a.filter(e=>isOpen(e)).length} Pending</span><span class="chip done">${a.filter(e=>isResolved(e)).length} Resolved</span><span class="chip total">${a.length} Total</span></div></div>`}).join('')}</div>
  <div class="sechead"><h3 class="sec">Entries — Oldest First</h3>${snTotal?`<button onclick="downloadAllEntriesSN()">${ICON.download} Download SN (${snTotal})</button>`:''}</div><div id="dashList"></div>
  ${del.length?`<h3 class="sec">Deleted Entries (soft delete — restore anytime)</h3>${del.map(e=>`<div class="entry"><div class="entry-top"><div><div class="store">${esc(e.store_name)}</div><div class="badges"><span class="pill">${CATS[e.category].label}</span><span class="mut">Deleted ${esc((e.deleted_at||'').slice(0,10))}${e.deleted_by?' by '+esc(e.deleted_by):''}</span></div></div><div class="entry-actions"><button onclick="restoreEntry('${e.id}')">Restore</button></div></div></div>`).join('')}`:''}`;dashboardList();}
 function dashboardList(){const q=search.toLowerCase();const a=sortOldest(activeEntries().filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q)));
