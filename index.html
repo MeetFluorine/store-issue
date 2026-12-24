@@ -105,9 +105,17 @@ button.chip{cursor:pointer}.chip.pend{background:var(--pend-bg);color:var(--pend
 .agebadge.warn{background:var(--pend-bg);color:var(--pend)}.agebadge.old{background:#FDE8C8;color:#9A5B00}.agebadge.critical{background:var(--cancel-bg);color:var(--danger)}
 html[data-theme="dark"] .agebadge.old{background:#4A3410;color:#F5C86B}
 .overdue{color:var(--danger);font-weight:700}
-.comments{margin-top:14px;border-top:1px solid var(--softline);padding-top:10px}.comments h4{margin:0 0 8px;font-size:13px}
-.comment{font-size:13px;padding:7px 10px;background:var(--hover);border:1px solid var(--softline);border-radius:9px;margin:6px 0}
-.comment .cmeta{color:var(--mut);font-size:11.5px;margin-top:2px}
+.comments{margin-top:14px;border-top:1px solid var(--softline);padding-top:12px}.comments h4{margin:0 0 10px;font-size:13px}
+.journey{position:relative;margin:4px 0 6px 8px;padding-left:22px;border-left:2px solid var(--line)}
+.jitem{position:relative;padding:0 0 14px}.jitem:last-child{padding-bottom:4px}
+.jitem::before{content:'';position:absolute;left:-29px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--card);border:3px solid var(--total)}
+.jitem.created::before{border-color:var(--ok)}
+.jmeta{color:var(--mut);font-size:11.5px;margin-bottom:2px}.jmeta b{color:var(--text)}
+.jtext{font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.jnext{display:inline-block;margin-top:5px;font-size:12px;font-weight:600;background:var(--total-bg);color:var(--total);padding:3px 9px;border-radius:999px}
+.commentForm{margin-top:12px;background:var(--hover);border:1px solid var(--softline);border-radius:12px;padding:14px}
+.commentForm label{margin-top:8px}.commentForm label:first-child{margin-top:0}
+.nextpill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:var(--total-bg);color:var(--total);padding:4px 11px;border-radius:999px;margin-top:8px}
 .attachrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.attachrow a{font-size:12.5px;font-weight:600;color:var(--total);text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:8px;background:var(--surface)}
 .agegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0 4px}
 .agecard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
@@ -165,6 +173,7 @@ const ICON={
  trash:svgIcon('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>')
 };
 let entries=[],current='dashboard',editing=null,filterStatus='All',search='',showForm=false;
+const expandedJourney=new Set(),commentFormOpen=new Set();
 const cfg=window.ISSUE_TRACKER_CONFIG||{};
 const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -355,15 +364,43 @@ function entryCard(e,fromDash=false){const c=CATS[e.category];const snCount=entr
  if((e.physical_serials||[]).length)fields+=fld('Physical SN',e.physical_serials.slice(0,6).join(', ')+(e.physical_serials.length>6?' …':''),true);
  const due=dueDate(e);
  fields+=fld('Due Date (SLA '+SLA_DAYS[e.category]+'d)',due?fmtDate(due)+(isOverdue(e)?' · OVERDUE':''):'')+fld('Next Action',e.fields?.next_action)+fld('Entered By',e.fields?.entered_by);
- const commentsHtml=(e.comments||[]).length?`<div class="comments"><h4>Comment History (${e.comments.length})</h4>${e.comments.map(cm=>`<div class="comment">${esc(cm.text)}<div class="cmeta">${esc(cm.by||'')} · ${esc((cm.at||'').slice(0,16).replace('T',' '))}</div></div>`).join('')}</div>`:'';
+ const commentsHtml=journeyHtml(e);
  const attachHtml=(e.attachments||[]).length?`<div class="attachrow">${e.attachments.map((a,i)=>`<a href="${a.data}" download="${esc(a.name)}" target="_blank" rel="noopener">📎 ${esc(a.name)}</a>`).join('')}</div>`:'';
  const hist=(e.history||[]).slice(-1)[0];
  return `<div class="entry"><div class="entry-top"><div><div class="store">${esc(e.store_name)}</div>
  <div class="badges"><span class="pill">${c.label}</span><span class="statusbadge ${statusClass(e)}">${esc(e.status)}</span>${ageBadge(e)}${hist?`<span class="mut" style="font-size:12px">Last: ${esc(hist.action)} by ${esc(hist.by||'')} · ${esc((hist.at||'').slice(0,10))}</span>`:''}</div></div>
  <div class="entry-actions">${snCount?`<button onclick="downloadSN('${e.id}')">${ICON.download} Download SN (${snCount})</button>`:''}
  <select onchange="changeStatus('${e.id}',this.value)">${c.statuses.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select>
+ <button onclick="toggleJourney('${e.id}')">${expandedJourney.has(e.id)?'▾':'▸'} Comments (${(e.comments||[]).length})</button>
  <button onclick="editEntry('${e.id}')">${ICON.edit} Edit</button><button class="danger" onclick="deleteEntry('${e.id}')">${ICON.trash} Delete</button></div></div>
  ${fields?`<div class="fields">${fields}</div>`:''}${attachHtml}${commentsHtml}</div>`;}
+function fmtWhen(at){if(!at)return'';const d=new Date(at);return isNaN(d)?String(at).slice(0,16).replace('T',' '):d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function toggleJourney(id){expandedJourney.has(id)?expandedJourney.delete(id):expandedJourney.add(id);render()}
+function toggleCommentForm(id){commentFormOpen.has(id)?commentFormOpen.delete(id):commentFormOpen.add(id);expandedJourney.add(id);render();const el=document.getElementById('cby-'+id);if(el&&!el.value)el.focus();const ta=document.getElementById('ctext-'+id);if(ta&&el&&el.value)ta.focus();}
+function journeyHtml(e){
+ if(!expandedJourney.has(e.id))return'';
+ const items=[{text:'Entry created',by:e.fields?.entered_by||'',at:e.created_at,created:true},...(e.comments||[])];
+ const timeline=items.map(cm=>`<div class="jitem${cm.created?' created':''}"><div class="jmeta"><b>${esc(cm.by||'Unknown')}</b> · ${esc(fmtWhen(cm.at))}</div><div class="jtext">${esc(cm.text)}</div>${cm.next_action?`<span class="jnext">Next Action: ${esc(cm.next_action)}</span>`:''}</div>`).join('');
+ const form=commentFormOpen.has(e.id)?`<form class="commentForm" onsubmit="return addComment(event,'${e.id}')">
+  <label>Comment By *</label><input id="cby-${e.id}" name="comment_by" required placeholder="Your name" value="${esc(enteredByName())}">
+  <label>Next Action</label><input name="next_action" placeholder="What happens next, by whom" value="${esc(e.fields?.next_action||'')}">
+  <label>Comment *</label><textarea id="ctext-${e.id}" name="comment_text" rows="3" required placeholder="Update for this issue..."></textarea>
+  <div class="row" style="margin-top:12px"><button class="primary" type="submit">Add Comment</button><button type="button" onclick="toggleCommentForm('${e.id}')">Cancel</button></div></form>`:'';
+ return `<div class="comments"><h4>Comment Journey</h4><div class="journey">${timeline}</div>
+ ${e.fields?.next_action?`<span class="nextpill">Next Action: ${esc(e.fields.next_action)}</span>`:''}
+ <div class="row" style="margin-top:12px"><button class="primary" type="button" onclick="toggleCommentForm('${e.id}')">+ Add Comment</button></div>${form}</div>`;}
+async function addComment(ev,id){ev.preventDefault();const e=entries.find(x=>x.id===id);if(!e)return false;
+ const fd=new FormData(ev.target);const by=(fd.get('comment_by')||'').trim(),text=(fd.get('comment_text')||'').trim(),next=(fd.get('next_action')||'').trim();
+ if(!by)return alert('Comment By name is required.'),false;
+ if(!text)return alert('Comment is required.'),false;
+ const now=new Date().toISOString();
+ e.comments=[...(e.comments||[]),{text,by,at:now,next_action:next}];
+ e.fields={...(e.fields||{})};if(next)e.fields.next_action=next;
+ e.history=[...(e.history||[]),{action:'Comment added',by,at:now}];
+ try{await persist(e);try{localStorage.setItem('issueTrackerEnteredBy',by)}catch(err){}
+  if(!sb)saveLocal();commentFormOpen.delete(id);expandedJourney.add(id);render();}
+ catch(err){alert(err.message);load()}
+ return false;}
 function editEntry(id){const e=entries.find(x=>x.id===id);current=e.category;editing=id;showForm=true;renderNav();render();window.scrollTo(0,0)}
 async function changeStatus(id,status){const e=entries.find(x=>x.id===id);if(!e||e.status===status)return;
  const by=enteredByName()||prompt('Your name (for history):')||'';
