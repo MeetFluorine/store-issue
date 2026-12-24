@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Issue Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#14213d;--gold:#c9a227;--bg:#f6f7f9;--card:#fff;--mut:#667085;--line:#e4e7ec;--ok:#067647;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:#101828}
+header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#d0d5dd}.badge{background:var(--gold);color:#111;padding:6px 10px;border-radius:999px;font-weight:700;height:max-content}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+button,.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:650}
+button.active{background:var(--navy);color:#fff}button.gold{background:var(--gold);border-color:var(--gold)}button.primary{background:var(--navy);color:#fff}
+main{max-width:1240px;margin:auto;padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 10px #0000000d}
+.kpi{font-size:34px;font-weight:800}.mut{color:var(--mut)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cfd4dc;border-radius:10px;background:#fff}label{font-size:13px;font-weight:700;display:block;margin:10px 0 5px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.entry{margin:12px 0}.store{color:var(--navy);font-weight:800;font-size:18px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef2ff;font-size:12px;font-weight:700}.pending{color:var(--bad)}.resolved{color:var(--ok)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.hidden{display:none}.warn{background:#fffaeb;border:1px solid #fedf89;padding:12px;border-radius:12px;margin-bottom:14px}
+@media(max-width:640px){main{padding:14px}header,nav{padding-left:14px;padding-right:14px}}
+</style></head><body>
+<header><div><h1>Issue Tracker</h1><p>Outward, S2W, delivery and IT issue pendency</p></div><span class="badge" id="modeBadge">Demo mode</span></header>
+<nav id="nav"></nav>
+<main>
+<div id="demoWarn" class="warn hidden"><b>Demo mode:</b> Supabase is not configured in <code>config.js</code>. Entries are saved only in this browser (localStorage).</div>
+<section id="view"></section>
+</main>
+<script src="config.js"></script>
+<script>
+const CATS={
+ outward:{label:'Outward Pending',statuses:['Pending','Resolved'],sn:'single',fields:[['receiving_date','Date of Receiving','date'],['transport_detail','Transport Detail','text'],['mo_number','MO Number','text'],['item_code','Item Code','text']]},
+ s2w:{label:'S2W Dispatched MO',statuses:['Dispatched','Inward Pending','Cancelled','Inward Done'],sn:'single',fields:[['dispatch_subject','Dispatch Mail Subject','text'],['mo_number','MO Number','text'],['qty','Qty','number']]},
+ mismatch:{label:'Mismatched Deliveries',statuses:['Pending','Resolved'],sn:'dual',fields:[['i360_number','i360 Number','text'],['mo_number','MO Number','text']]},
+ short:{label:'Short Deliveries',statuses:['Pending','Resolved'],fields:[['driver_name','Driver Name','text'],['vehicle','Vehicle','text'],['driver_mobile','Driver Mobile Number','tel'],['receiving_date','Date of Receiving','date'],['mo_number','MO Number','text'],['mo_qty','MO Qty','number'],['received_qty','Received Qty','number'],['item_code','Item Code','text']]},
+ notdelivery:{label:'Not Delivery',statuses:['Not Delivered','Delivered'],fields:[['mo_number','MO Number','text'],['order_date','Order Date','date'],['item_code','Item Code','text'],['qty','Qty','number']]},
+ it:{label:'IT Issue',statuses:['Pending','Resolved'],fields:[['issue_type','Issue Type','select',['Consumed but showing inventory','Dummy SN','Inventory not found','Lot ID issue']],['serial_number','Serial Number','text']]}
+};
+let entries=[],current='dashboard',editing=null,filterStatus='All',search='';
+const cfg=window.ISSUE_TRACKER_CONFIG||{};
+const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+function saveLocal(){localStorage.setItem('issueTrackerEntries',JSON.stringify(entries))}
+async function load(){ if(sb){const {data,error}=await sb.from('issue_entries').select('*').order('created_at',{ascending:false}); if(error){alert('Supabase load error: '+error.message);entries=[]}else entries=data||[]; $('#modeBadge').textContent='Live · Supabase';}
+ else{entries=JSON.parse(localStorage.getItem('issueTrackerEntries')||'[]');$('#demoWarn').classList.remove('hidden');}
+ renderNav();render();}
+async function persist(e){ if(sb){const row={id:e.id,category:e.category,store_name:e.store_name,status:e.status,fields:e.fields,serials:e.serials||[],system_serials:e.system_serials||[],physical_serials:e.physical_serials||[],updated_at:new Date().toISOString()};const {error}=await sb.from('issue_entries').upsert(row);if(error)throw error;} }
+async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
+function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CATS).map(([k,v])=>[k,v.label]),['report','Generate Report']];
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${current===k?'active':''} ${k==='report'?'gold':''}" onclick="go('${k}')">${l}</button>`).join('');}
+function go(k){current=k;editing=null;filterStatus='All';search='';renderNav();render()}
+function isResolved(e){return ['Resolved','Delivered','Inward Done'].includes(e.status)}
+function aging(e){const d=e.fields?.order_date;if(!d)return'';return Math.max(0,Math.floor((Date.now()-new Date(d))/86400000))+' days'}
+function render(){ if(current==='dashboard')return dashboard(); if(current==='report')return report(); category(current); }
+function dashboard(){const p=entries.filter(e=>!isResolved(e)).length,r=entries.length-p;
+ $('#view').innerHTML=`<div class="row between"><h2>Dashboard</h2><input style="max-width:340px" placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashboardList()"></div>
+ <div class="grid"><div class="card"><div class="kpi">${p}</div><b>Pending</b></div><div class="card"><div class="kpi">${r}</div><b>Resolved / Done</b></div><div class="card"><div class="kpi">${entries.length}</div><b>Total Entries</b></div></div>
+ <h3>Categories</h3><div class="grid">${Object.entries(CATS).map(([k,v])=>{const a=entries.filter(e=>e.category===k);return `<div class="card"><h3>${v.label}</h3><p class="mut">${a.filter(e=>!isResolved(e)).length} pending · ${a.length} entries</p><button class="primary" onclick="go('${k}')">Open</button></div>`}).join('')}</div>
+ <h3>Entries</h3><div id="dashList"></div>`;dashboardList();}
+function dashboardList(){const q=search.toLowerCase();const a=entries.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+ $('#dashList').innerHTML=a.length?a.map(e=>entryCard(e,true)).join(''):'<div class="card mut">No entries found.</div>';}
+function fieldInput(cat,f,val=''){const [name,label,type,opts]=f;
+ if(type==='select')return `<label>${label}</label><select name="${name}">${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
+ return `<label>${label}</label><input name="${name}" type="${type}" value="${esc(val)}">`;}
+function snInputs(cat,e={}){const c=CATS[cat];if(!c.sn)return'';
+ if(c.sn==='dual')return `<div class="formgrid"><div><label>System Serial Numbers (required)</label><textarea name="system_serials" rows="5" placeholder="One SN per line">${esc((e.system_serials||[]).join('\n'))}</textarea><label>Attach Excel Sheet (System SN)</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'system_serials')"></div>
+ <div><label>Physical Serial Numbers (required)</label><textarea name="physical_serials" rows="5" placeholder="One SN per line">${esc((e.physical_serials||[]).join('\n'))}</textarea><label>Attach Excel Sheet (Physical SN)</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'physical_serials')"></div></div>`;
+ return `<label>Serial Numbers (required) — Add SN Manually</label><textarea name="serials" rows="5" placeholder="One SN per line, or paste Excel column">${esc((e.serials||[]).join('\n'))}</textarea>
+ <label>Or Attach Excel Sheet</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials')"><p class="mut" id="snCount"></p>`;}
+async function attachSN(input,target){const file=input.files[0];if(!file)return;let vals=[];
+ try{ if(file.name.toLowerCase().endsWith('.csv')){vals=parseSN(await file.text());}
+ else{ if(!window.XLSX)throw new Error('Excel library not loaded; use CSV'); const wb=XLSX.read(await file.arrayBuffer()); const ws=wb.Sheets[wb.SheetNames[0]]; const rows=XLSX.utils.sheet_to_json(ws,{header:1}); vals=parseSN(rows.flat().join('\n')); }
+ const ta=document.querySelector(`[name="${target}"]`);ta.value=[...new Set([...parseSN(ta.value),...vals])].join('\n');alert(vals.length+' SN read from sheet');}
+ catch(err){alert('Could not read sheet: '+err.message)} }
+function parseSN(t){return [...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!/^(sn|serial|serial_number|system|physical)$/i.test(x))) ]}
+function category(cat){const c=CATS[cat];const e=editing?entries.find(x=>x.id===editing):null;
+ const list=entries.filter(x=>x.category===cat&&(filterStatus==='All'||x.status===filterStatus)&&(!search||JSON.stringify(x).toLowerCase().includes(search.toLowerCase())));
+ $('#view').innerHTML=`<div class="row between"><h2>${c.label}</h2><button onclick="downloadAllSN('${cat}')">Download all SN</button></div>
+ <div class="card"><h3>${e?'Edit Entry':'Add Entry'}</h3><form id="entryForm"><div class="formgrid">
+ <div><label>Store Name *</label><input name="store_name" required value="${esc(e?.store_name||'')}"></div>
+ ${c.fields.map(f=>`<div>${fieldInput(cat,f,e?.fields?.[f[0]]||'')}</div>`).join('')}
+ <div><label>Status</label><select name="status">${c.statuses.map(s=>`<option ${e?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div><label>Remarks</label><input name="remarks" value="${esc(e?.fields?.remarks||'')}"></div></div>
+ ${snInputs(cat,e||{})}<div class="row" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button>${e?'<button type="button" onclick="editing=null;render()">Cancel</button>':''}</div></form></div>
+ <div class="row" style="margin:16px 0"><select style="max-width:220px" onchange="filterStatus=this.value;render()"><option>All</option>${c.statuses.map(s=>`<option ${filterStatus===s?'selected':''}>${s}</option>`).join('')}</select>
+ <input style="max-width:320px" placeholder="Search..." value="${esc(search)}" oninput="search=this.value;render()"></div>
+ ${list.length?list.map(x=>entryCard(x)).join(''):'<div class="card mut">No entries.</div>'}`;
+ $('#entryForm').onsubmit=ev=>saveEntry(ev,cat);}
+async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.target);const c=CATS[cat];const fields={};
+ c.fields.forEach(f=>fields[f[0]]=fd.get(f[0]));fields.remarks=fd.get('remarks');
+ const serials=parseSN(fd.get('serials')),system=parseSN(fd.get('system_serials')),physical=parseSN(fd.get('physical_serials'));
+ if(c.sn==='single'&&!serials.length)return alert('SN is required. Add manually or attach Excel sheet.');
+ if(c.sn==='dual'&&(!system.length||!physical.length))return alert('System SN and Physical SN are required.');
+ if(cat==='s2w')fields.qty=serials.length||fields.qty;
+ const old=editing?entries.find(x=>x.id===editing):null;
+ const e={id:old?.id||uid(),category:cat,store_name:fd.get('store_name').trim(),status:fd.get('status'),fields,serials,system_serials:system,physical_serials:physical,created_at:old?.created_at||new Date().toISOString()};
+ try{await persist(e); if(old)entries=entries.map(x=>x.id===e.id?e:x);else entries.unshift(e); if(!sb)saveLocal(); editing=null;render();}catch(err){alert(err.message)}}
+function entryCard(e,fromDash=false){const c=CATS[e.category];const snCount=(e.serials||[]).length+(e.system_serials||[]).length;
+ const details=c.fields.map(f=>e.fields?.[f[0]]?`<div><b>${f[1]}:</b> ${esc(e.fields[f[0]])}</div>`:'').join('');
+ const extra=e.category==='short'?`<div><b>Short Qty:</b> ${Math.max(0,(+e.fields.mo_qty||0)-(+e.fields.received_qty||0))}</div>`:'';
+ const age=e.category==='notdelivery'?`<div><b>Aging:</b> ${aging(e)}</div>`:'';
+ return `<div class="card entry"><div class="row between"><div><div class="store">${esc(e.store_name)}</div><span class="pill">${c.label}</span> <b class="${isResolved(e)?'resolved':'pending'}">${esc(e.status)}</b></div>
+ <div class="row">${snCount?`<button onclick="downloadSN('${e.id}')">Download SN (${snCount})</button>`:''}
+ <select style="width:auto" onchange="changeStatus('${e.id}',this.value)">${c.statuses.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select>
+ <button onclick="editEntry('${e.id}')">Edit</button><button onclick="deleteEntry('${e.id}')">Delete</button></div></div>
+ <div style="margin-top:10px">${details}${extra}${age}${e.fields?.remarks?`<div><b>Remarks:</b> ${esc(e.fields.remarks)}</div>`:''}
+ ${snCount?`<div class="mut">SN: ${esc([...(e.serials||[]),...(e.system_serials||[])].slice(0,5).join(', '))}${snCount>5?' …':''}</div>`:''}</div></div>`;}
+function editEntry(id){const e=entries.find(x=>x.id===id);current=e.category;editing=id;renderNav();render();window.scrollTo(0,0)}
+async function changeStatus(id,status){const e=entries.find(x=>x.id===id);e.status=status;try{await persist(e);if(!sb)saveLocal();render()}catch(err){alert(err.message)}}
+async function deleteEntry(id){if(!confirm('Delete this entry?'))return;try{await removeRemote(id);entries=entries.filter(x=>x.id!==id);if(!sb)saveLocal();render()}catch(err){alert(err.message)}}
+function download(name,content,type='text/csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csv(rows){return rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')}
+function snRows(list){const rows=[['Store Name','Category','MO Number','Status','Serial Number','System Serial Number','Physical Serial Number']];
+ list.forEach(e=>{const max=Math.max((e.serials||[]).length,(e.system_serials||[]).length,(e.physical_serials||[]).length);
+  for(let i=0;i<max;i++)rows.push([e.store_name,CATS[e.category].label,e.fields?.mo_number||'',e.status,e.serials?.[i]||'',e.system_serials?.[i]||'',e.physical_serials?.[i]||'']);});return rows;}
+function downloadSN(id){download('SN_'+id+'.csv',csv(snRows(entries.filter(e=>e.id===id))))}
+function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(entries.filter(e=>e.category===cat))))}
+function report(){const stores=[...new Set(entries.map(e=>e.store_name))].sort();
+ $('#view').innerHTML=`<h2>Generate Report</h2><div class="card"><div class="formgrid">
+ <div><label>Select Store</label><select id="rStore"><option value="">All Stores</option>${stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
+ <div><label>Report Type</label><select id="rType"><option value="all">Consolidated (All Categories)</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}<option value="sn">SN Consolidated</option></select></div>
+ <div><label>Status</label><select id="rStatus"><option>All</option><option>Pending</option><option>Resolved</option><option>Dispatched</option><option>Inward Pending</option><option>Cancelled</option><option>Inward Done</option><option>Delivered</option><option>Not Delivered</option></select></div>
+ <div><label>Date From</label><input id="rFrom" type="date"></div><div><label>Date To</label><input id="rTo" type="date"></div>
+ <div><label>Include SN</label><select id="rSN"><option value="yes">Yes</option><option value="no">No</option></select></div>
+ <div><label>File Format</label><select id="rFmt"><option value="xlsx">Excel</option><option value="csv">CSV</option></select></div></div>
+ <p id="rPreview" class="mut"></p><button class="gold" onclick="generateReport()">Generate Report & Download</button></div>`;
+ ['rStore','rType','rStatus','rFrom','rTo','rSN'].forEach(id=>document.getElementById(id).onchange=previewReport);previewReport();}
+function reportEntries(){const store=$('#rStore').value,type=$('#rType').value,status=$('#rStatus').value,from=$('#rFrom').value,to=$('#rTo').value;
+ return entries.filter(e=>(!store||e.store_name===store)&&(type==='all'||type==='sn'||e.category===type)&&(status==='All'||e.status===status)&&(!from||(e.created_at||'').slice(0,10)>=from)&&(!to||(e.created_at||'').slice(0,10)<=to));}
+function previewReport(){const a=reportEntries();$('#rPreview').textContent=`Preview: ${a.length} entries · ${snRows(a).length-1} SN`;}
+function entryRows(list,includeSN){const rows=[['Store Name','Category','Status','MO Number','Item Code','Details','Serial Numbers']];
+ list.forEach(e=>rows.push([e.store_name,CATS[e.category].label,e.status,e.fields?.mo_number||'',e.fields?.item_code||'',Object.entries(e.fields||{}).map(([k,v])=>k+': '+v).join(' | '),includeSN?[...(e.serials||[]),...(e.system_serials||[]),...(e.physical_serials||[])].join(' '):'']));return rows;}
+function generateReport(){const a=reportEntries(),fmt=$('#rFmt').value,inc=$('#rSN').value==='yes',type=$('#rType').value;
+ if(fmt==='csv'||!window.XLSX){download('Issue_Tracker_Report.csv',csv(type==='sn'?snRows(a):entryRows(a,inc)));return;}
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Issue Tracker Report'],['Entries',a.length],['Generated',new Date().toLocaleString()]]),'Summary');
+ if(type==='sn'){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(snRows(a)),'SN Consolidated');}
+ else{Object.entries(CATS).forEach(([k,v])=>{const list=a.filter(e=>e.category===k);if(list.length||type===k)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(entryRows(list,inc)),v.label.slice(0,31));});
+ if(inc)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(snRows(a)),'SN Consolidated');}
+ XLSX.writeFile(wb,'Issue_Tracker_Report.xlsx');}
+load();
+</script></body></html>
