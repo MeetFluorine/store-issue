@@ -18,6 +18,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cfd4dc;border-ra
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.entry{margin:12px 0}.store{color:var(--navy);font-weight:800;font-size:18px}
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef2ff;font-size:12px;font-weight:700}.pending{color:var(--bad)}.resolved{color:var(--ok)}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.hidden{display:none}.warn{background:#fffaeb;border:1px solid #fedf89;padding:12px;border-radius:12px;margin-bottom:14px}
+.cathead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}.cathead h2{margin:0;font-size:28px}.icon{font-size:26px;background:#eef2ff;border-radius:12px;padding:10px}.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.chip{border-radius:12px;padding:10px 14px;font-weight:800;border:1px solid var(--line);background:#f8fafc}.chip.pend{background:#fffaeb;color:#b54708}.chip.done{background:#ecfdf3;color:#067647}.chip.cancel{background:#fef3f2;color:#b42318}.chip.total{background:#eef4ff;color:var(--navy)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:240px}.pillbtn{border-radius:999px;padding:10px 16px}.pillbtn.active{background:var(--navy);color:#fff}.catcard{cursor:pointer}.catcard:hover{border-color:var(--gold)}
 @media(max-width:640px){main{padding:14px}header,nav{padding-left:14px;padding-right:14px}}
 </style></head><body>
 <header><div><h1>Issue Tracker</h1><p>Outward, S2W, delivery and IT issue pendency</p></div><span class="badge" id="modeBadge">Live · Supabase</span></header>
@@ -36,7 +37,9 @@ const CATS={
  notdelivery:{label:'Not Delivery',statuses:['Not Delivered','Delivered'],fields:[['mo_number','MO Number','text'],['order_date','Order Date','date'],['item_code','Item Code','text'],['qty','Qty','number']]},
  it:{label:'IT Issue',statuses:['Pending','Resolved'],fields:[['issue_type','Issue Type','select',['Consumed but showing inventory','Dummy SN','Inventory not found','Lot ID issue']],['serial_number','Serial Number','text']]}
 };
-let entries=[],current='dashboard',editing=null,filterStatus='All',search='';
+const DESC={outward:'Outward pending entries. Entry: store name, date of receiving, transport detail, MO, item code and SN. Add SN manually or attach an Excel sheet.',s2w:'Store-to-warehouse dispatched MOs. Entry: store name, dispatch mail subject, MO, qty and dispatch status. Add SN manually or attach an Excel sheet — qty fills from the SN count, and Download SN is on every entry.',mismatch:'Mismatched deliveries. Entry: store name, i360 number, MO, system SN and physical SN with current status.',short:'Short deliveries. Entry: store name, driver, vehicle, mobile, receiving date, MO qty, received qty and item code.',notdelivery:'Not delivered orders. Entry: store name, MO, order date, item code, qty and aging.',it:'IT issues. Entry: store name, issue type, serial number and status.'};
+const ICON={outward:'📦',s2w:'🚚',mismatch:'🔀',short:'📉',notdelivery:'🚫',it:'🛠️'};
+let entries=[],current='dashboard',editing=null,filterStatus='All',search='',showForm=false;
 const cfg=window.ISSUE_TRACKER_CONFIG||{};
 const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,14 +53,14 @@ async function persist(e){ if(sb){const row={id:e.id,category:e.category,store_n
 async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
 function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CATS).map(([k,v])=>[k,v.label]),['report','Generate Report']];
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${current===k?'active':''} ${k==='report'?'gold':''}" onclick="go('${k}')">${l}</button>`).join('');}
-function go(k){current=k;editing=null;filterStatus='All';search='';renderNav();render()}
+function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='';renderNav();render()}
 function isResolved(e){return ['Resolved','Delivered','Inward Done'].includes(e.status)}
 function aging(e){const d=e.fields?.order_date;if(!d)return'';return Math.max(0,Math.floor((Date.now()-new Date(d))/86400000))+' days'}
 function render(){ if(current==='dashboard')return dashboard(); if(current==='report')return report(); category(current); }
 function dashboard(){const p=entries.filter(e=>!isResolved(e)).length,r=entries.length-p;
  $('#view').innerHTML=`<div class="row between"><h2>Dashboard</h2><input style="max-width:340px" placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashboardList()"></div>
  <div class="grid"><div class="card"><div class="kpi">${p}</div><b>Pending</b></div><div class="card"><div class="kpi">${r}</div><b>Resolved / Done</b></div><div class="card"><div class="kpi">${entries.length}</div><b>Total Entries</b></div></div>
- <h3>Categories</h3><div class="grid">${Object.entries(CATS).map(([k,v])=>{const a=entries.filter(e=>e.category===k);return `<div class="card"><h3>${v.label}</h3><p class="mut">${a.filter(e=>!isResolved(e)).length} pending · ${a.length} entries</p><button class="primary" onclick="go('${k}')">Open</button></div>`}).join('')}</div>
+ <h3>Categories</h3><div class="grid">${Object.entries(CATS).map(([k,v])=>{const a=entries.filter(e=>e.category===k);return `<div class="card catcard" onclick="go('${k}')"><h3>${ICON[k]} ${v.label}</h3><div class="chips"><span class="chip pend">${a.filter(e=>!isResolved(e)).length} Pending</span><span class="chip done">${a.filter(e=>isResolved(e)).length} Resolved</span><span class="chip total">${a.length} Total Entries</span></div></div>`}).join('')}</div>
  <h3>Entries</h3><div id="dashList"></div>`;dashboardList();}
 function dashboardList(){const q=search.toLowerCase();const a=entries.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
  $('#dashList').innerHTML=a.length?a.map(e=>entryCard(e,true)).join(''):'<div class="card mut">No entries found.</div>';}
@@ -75,19 +78,35 @@ async function attachSN(input,target){const file=input.files[0];if(!file)return;
  const ta=document.querySelector(`[name="${target}"]`);ta.value=[...new Set([...parseSN(ta.value),...vals])].join('\n');alert(vals.length+' SN read from sheet');}
  catch(err){alert('Could not read sheet: '+err.message)} }
 function parseSN(t){return [...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!/^(sn|serial|serial_number|system|physical)$/i.test(x))) ]}
-function category(cat){const c=CATS[cat];const e=editing?entries.find(x=>x.id===editing):null;
- const list=entries.filter(x=>x.category===cat&&(filterStatus==='All'||x.status===filterStatus)&&(!search||JSON.stringify(x).toLowerCase().includes(search.toLowerCase())));
- $('#view').innerHTML=`<div class="row between"><h2>${c.label}</h2><button onclick="downloadAllSN('${cat}')">Download all SN</button></div>
- <div class="card"><h3>${e?'Edit Entry':'Add Entry'}</h3><form id="entryForm"><div class="formgrid">
+function statusChips(cat){const a=entries.filter(e=>e.category===cat);const c=CATS[cat];
+ let chips='';
+ if(cat==='s2w'){chips=`<button class="chip pend" onclick="setFilter('Inward Pending')">${a.filter(e=>e.status==='Inward Pending'||e.status==='Dispatched').length} Pending</button><button class="chip done" onclick="setFilter('Inward Done')">${a.filter(e=>e.status==='Inward Done').length} Inward Done</button><button class="chip cancel" onclick="setFilter('Cancelled')">${a.filter(e=>e.status==='Cancelled').length} Cancelled</button>`;}
+ else if(cat==='notdelivery'){chips=`<button class="chip pend" onclick="setFilter('Not Delivered')">${a.filter(e=>e.status==='Not Delivered').length} Not Delivered</button><button class="chip done" onclick="setFilter('Delivered')">${a.filter(e=>e.status==='Delivered').length} Delivered</button>`;}
+ else{chips=`<button class="chip pend" onclick="setFilter('Pending')">${a.filter(e=>e.status==='Pending').length} Pending</button><button class="chip done" onclick="setFilter('Resolved')">${a.filter(e=>e.status==='Resolved').length} Resolved</button>`;}
+ return chips+`<button class="chip total" onclick="setFilter('All')">${a.length} Total Entries</button>`;}
+function setFilter(st){filterStatus=st;render()}
+function toggleForm(){showForm=!showForm;if(!showForm)editing=null;render()}
+function category(cat){const c=CATS[cat];const e=editing?entries.find(x=>x.id===editing):null;const open=showForm||!!e;
+ const all=entries.filter(x=>x.category===cat);const snTotal=all.reduce((n,x)=>n+(x.serials||[]).length+(x.system_serials||[]).length,0);
+ $('#view').innerHTML=`<div class="card"><div class="cathead"><div class="row"><span class="icon">${ICON[cat]}</span><div><h2>${c.label}</h2><p class="mut" style="max-width:720px">${DESC[cat]}</p></div></div>
+ <div class="row">${c.sn?`<button class="primary" onclick="downloadAllSN('${cat}')">⬇ Download all SN (${snTotal})</button>`:''}<button class="gold" onclick="toggleForm()">+ Add Entry</button></div></div>
+ <div class="chips">${statusChips(cat)}</div></div>
+ ${open?`<div class="card" style="margin-top:14px"><h3>${e?'Edit Entry':'Add Entry'}</h3><form id="entryForm"><div class="formgrid">
  <div><label>Store Name *</label><input name="store_name" required value="${esc(e?.store_name||'')}"></div>
  ${c.fields.map(f=>`<div>${fieldInput(cat,f,e?.fields?.[f[0]]||'')}</div>`).join('')}
  <div><label>Status</label><select name="status">${c.statuses.map(s=>`<option ${e?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
  <div><label>Remarks</label><input name="remarks" value="${esc(e?.fields?.remarks||'')}"></div></div>
- ${snInputs(cat,e||{})}<div class="row" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button>${e?'<button type="button" onclick="editing=null;render()">Cancel</button>':''}</div></form></div>
- <div class="row" style="margin:16px 0"><select style="max-width:220px" onchange="filterStatus=this.value;render()"><option>All</option>${c.statuses.map(s=>`<option ${filterStatus===s?'selected':''}>${s}</option>`).join('')}</select>
- <input style="max-width:320px" placeholder="Search..." value="${esc(search)}" oninput="search=this.value;render()"></div>
- ${list.length?list.map(x=>entryCard(x)).join(''):'<div class="card mut">No entries.</div>'}`;
- $('#entryForm').onsubmit=ev=>saveEntry(ev,cat);}
+ ${snInputs(cat,e||{})}<div class="row" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button><button type="button" onclick="toggleForm()">Cancel</button></div></form></div>`:''}
+ <div class="toolbar"><input placeholder="Search in ${c.label}... (MO, serial, store)" value="${esc(search)}" oninput="search=this.value;categoryList('${cat}')">
+ <button class="pillbtn ${filterStatus==='All'?'active':''}" onclick="setFilter('All')">All · ${all.length}</button>
+ ${c.statuses.map(s=>`<button class="pillbtn ${filterStatus===s?'active':''}" onclick="setFilter('${s}')">${s} · ${all.filter(x=>x.status===s).length}</button>`).join('')}</div>
+ <div id="catList"></div>`;
+ if(open)$('#entryForm').onsubmit=ev=>saveEntry(ev,cat);
+ categoryList(cat);}
+function categoryList(cat){const all=entries.filter(x=>x.category===cat);
+ const list=all.filter(x=>(filterStatus==='All'||x.status===filterStatus)&&(!search||JSON.stringify(x).toLowerCase().includes(search.toLowerCase())));
+ const snShown=list.reduce((n,x)=>n+(x.serials||[]).length+(x.system_serials||[]).length,0);
+ $('#catList').innerHTML=`<p class="mut">Showing ${list.length} of ${all.length} entries · ${snShown} SN in shown entries${CATS[cat].sn?' — Download all SN covers these':''}</p>`+(list.length?list.map(x=>entryCard(x)).join(''):'<div class="card mut">No entries.</div>');}
 async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.target);const c=CATS[cat];const fields={};
  c.fields.forEach(f=>fields[f[0]]=fd.get(f[0]));fields.remarks=fd.get('remarks');
  const serials=parseSN(fd.get('serials')),system=parseSN(fd.get('system_serials')),physical=parseSN(fd.get('physical_serials'));
@@ -96,7 +115,7 @@ async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.ta
  if(cat==='s2w')fields.qty=serials.length||fields.qty;
  const old=editing?entries.find(x=>x.id===editing):null;
  const e={id:old?.id||uid(),category:cat,store_name:fd.get('store_name').trim(),status:fd.get('status'),fields,serials,system_serials:system,physical_serials:physical,created_at:old?.created_at||new Date().toISOString()};
- try{await persist(e); if(old)entries=entries.map(x=>x.id===e.id?e:x);else entries.unshift(e); if(!sb)saveLocal(); editing=null;render();}catch(err){alert(err.message)}}
+ try{await persist(e); if(old)entries=entries.map(x=>x.id===e.id?e:x);else entries.unshift(e); if(!sb)saveLocal(); editing=null;showForm=false;render();}catch(err){alert(err.message)}}
 function entryCard(e,fromDash=false){const c=CATS[e.category];const snCount=(e.serials||[]).length+(e.system_serials||[]).length;
  const details=c.fields.map(f=>e.fields?.[f[0]]?`<div><b>${f[1]}:</b> ${esc(e.fields[f[0]])}</div>`:'').join('');
  const extra=e.category==='short'?`<div><b>Short Qty:</b> ${Math.max(0,(+e.fields.mo_qty||0)-(+e.fields.received_qty||0))}</div>`:'';
@@ -107,7 +126,7 @@ function entryCard(e,fromDash=false){const c=CATS[e.category];const snCount=(e.s
  <button onclick="editEntry('${e.id}')">Edit</button><button onclick="deleteEntry('${e.id}')">Delete</button></div></div>
  <div style="margin-top:10px">${details}${extra}${age}${e.fields?.remarks?`<div><b>Remarks:</b> ${esc(e.fields.remarks)}</div>`:''}
  ${snCount?`<div class="mut">SN: ${esc([...(e.serials||[]),...(e.system_serials||[])].slice(0,5).join(', '))}${snCount>5?' …':''}</div>`:''}</div></div>`;}
-function editEntry(id){const e=entries.find(x=>x.id===id);current=e.category;editing=id;renderNav();render();window.scrollTo(0,0)}
+function editEntry(id){const e=entries.find(x=>x.id===id);current=e.category;editing=id;showForm=true;renderNav();render();window.scrollTo(0,0)}
 async function changeStatus(id,status){const e=entries.find(x=>x.id===id);e.status=status;try{await persist(e);if(!sb)saveLocal();render()}catch(err){alert(err.message)}}
 async function deleteEntry(id){if(!confirm('Delete this entry?'))return;try{await removeRemote(id);entries=entries.filter(x=>x.id!==id);if(!sb)saveLocal();render()}catch(err){alert(err.message)}}
 function download(name,content,type='text/csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -118,7 +137,7 @@ function snRows(list){const rows=[['Store Name','Category','MO Number','Status',
 function downloadSN(id){download('SN_'+id+'.csv',csv(snRows(entries.filter(e=>e.id===id))))}
 function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(entries.filter(e=>e.category===cat))))}
 function report(){const stores=[...new Set(entries.map(e=>e.store_name))].sort();
- $('#view').innerHTML=`<h2>Generate Report</h2><div class="card"><div class="formgrid">
+ $('#view').innerHTML=`<div class="card"><div class="cathead"><div class="row"><span class="icon">📊</span><div><h2>Generate Report</h2><p class="mut">Select store, report type, status and date range, then generate the Excel report.</p></div></div></div></div><div class="card" style="margin-top:14px"><div class="formgrid">
  <div><label>Select Store</label><select id="rStore"><option value="">All Stores</option>${stores.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
  <div><label>Report Type</label><select id="rType"><option value="all">Consolidated (All Categories)</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}<option value="sn">SN Consolidated</option></select></div>
  <div><label>Status</label><select id="rStatus"><option>All</option><option>Pending</option><option>Resolved</option><option>Dispatched</option><option>Inward Pending</option><option>Cancelled</option><option>Inward Done</option><option>Delivered</option><option>Not Delivered</option></select></div>
