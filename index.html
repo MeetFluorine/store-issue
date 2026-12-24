@@ -104,8 +104,6 @@ button.chip{cursor:pointer}.chip.pend{background:var(--pend-bg);color:var(--pend
 .agebadge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
 .agebadge.warn{background:var(--pend-bg);color:var(--pend)}.agebadge.old{background:#FDE8C8;color:#9A5B00}.agebadge.critical{background:var(--cancel-bg);color:var(--danger)}
 html[data-theme="dark"] .agebadge.old{background:#4A3410;color:#F5C86B}
-.pribadge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--info-bg);color:var(--info)}
-.pribadge.High{background:var(--cancel-bg);color:var(--danger)}.pribadge.Medium{background:var(--pend-bg);color:var(--pend)}
 .overdue{color:var(--danger);font-weight:700}.issueid{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.02em}
 .comments{margin-top:14px;border-top:1px solid var(--softline);padding-top:10px}.comments h4{margin:0 0 8px;font-size:13px}
 .comment{font-size:13px;padding:7px 10px;background:var(--hover);border:1px solid var(--softline);border-radius:9px;margin:6px 0}
@@ -146,7 +144,6 @@ const CATS={
 const DESC={outward:'Outward pending entries. Entry: store name, date of receiving, transport detail, MO, item code and SN. Add SN manually or attach an Excel sheet.',s2w:'Store-to-warehouse dispatched MOs. Entry: store name, dispatch mail subject, MO(s), qty, vehicle no, driver name/number and dispatch status. Upload SN sheet with Serial Number + MO Number columns — on edit, keeping only cancelled MO(s) in the MO field shows/downloads only their SN.',mismatch:'Mismatched deliveries. Entry: store name, i360 number, MO and physical SN with current status.',short:'Short deliveries. Entry: store name, driver, vehicle, mobile, receiving date, MO qty, received qty and item code.',notdelivery:'Not delivered orders. Entry: store name, MO, order date, item code, qty and aging.',it:'IT issues. Entry: store name, issue type and SN (manual add or Excel attach, Download SN on every entry) with status.'};
 const STORES=['BAZ_Baran_TH','BER_Beawar_TH','BHTK_Tonk_TH','BTE_DS_Bharatpur','DHO_Dholpur','Jai_DS_KarniVihar','Jai_DS_Muralipura','Jai_DS_ShastriNagar','JDP_DS_MahaveerNagar','JLWC_Jhalawar_TH','KOT_DS_Kota','KSG_Kishangarh_TH','NGO_Nagaur','PTRD_DS_Bhiwadi','UDR_DS_KhedaCircle'];
 const STORE_ALIAS={'SFX_JAIPUR_SHASTRINAGAR':'Jai_DS_ShastriNagar','Jai_DS_Karnivihar':'Jai_DS_KarniVihar','Jai_DS_Murlipura':'Jai_DS_Muralipura','JDP_DS_MahaveerNagar Jodhpur':'JDP_DS_MahaveerNagar','PTRD_DS_BHIWADI':'PTRD_DS_Bhiwadi','UDR_DS_KHEDACIRCLE':'UDR_DS_KhedaCircle'};
-const OWNER={outward:'Store / Transport',s2w:'Kartik / Warehouse',mismatch:'Ramesh / Lokesh',short:'Monu / Transport',notdelivery:'Monu / Transport',it:'Lokesh / Ramesh'};
 const SLA_DAYS={outward:2,s2w:3,mismatch:7,short:3,notdelivery:4,it:3};
 function canonicalStore(n){return STORE_ALIAS[n]||n}
 const svgIcon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -280,8 +277,6 @@ function category(cat){const c=CATS[cat];const e=editing?entries.find(x=>x.id===
  <div><label>Store Name * (Rajasthan)</label><select name="store_name" required><option value="">Select store</option>${[...new Set([...STORES,...(e&&!STORES.includes(e.store_name)?[e.store_name]:[])])].map(st=>`<option ${e?.store_name===st?'selected':''}>${st}</option>`).join('')}</select></div>
  <div><label>Entered By *</label><input name="entered_by" required placeholder="Your name" value="${esc(e?.fields?.entered_by||enteredByName())}"></div>
  ${c.fields.map(f=>`<div ${f[0]==='other_issue_type'?'id="wrap-other_issue_type"':''}>${fieldInput(cat,f,e?.fields?.[f[0]]||'')}</div>`).join('')}
- <div><label>Owner (auto-assign)</label><input name="owner" value="${esc(e?.fields?.owner||OWNER[cat])}"></div>
- <div><label>Priority</label><select name="priority">${['High','Medium','Low'].map(pr=>`<option ${(e?.fields?.priority||'Medium')===pr?'selected':''}>${pr}</option>`).join('')}</select></div>
  <div><label>Status</label><select name="status">${c.statuses.map(s=>`<option ${e?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
  <div><label>Next Action</label><input name="next_action" placeholder="What happens next, by whom" value="${esc(e?.fields?.next_action||'')}"></div>
  <div><label>Remarks ${''}</label><input name="remarks" placeholder="Mandatory when Resolved / Done" value="${esc(e?.fields?.remarks||'')}"></div></div>
@@ -310,7 +305,7 @@ async function readAttachments(fileList,existing){const out=[...(existing||[])];
 async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.target);const c=CATS[cat];const fields={};
  c.fields.forEach(f=>fields[f[0]]=typeof fd.get(f[0])==='string'?fd.get(f[0]).trim():fd.get(f[0]));
  fields.remarks=(fd.get('remarks')||'').trim();fields.entered_by=(fd.get('entered_by')||'').trim();
- fields.owner=(fd.get('owner')||OWNER[cat]).trim();fields.priority=fd.get('priority')||'Medium';fields.next_action=(fd.get('next_action')||'').trim();
+ fields.next_action=(fd.get('next_action')||'').trim();delete fields.owner;delete fields.priority;
  const status=fd.get('status'),store=fd.get('store_name');
  if(!store)return alert('Select store name.');
  if(!fields.entered_by)return alert('Entered By name is required.');
@@ -360,12 +355,12 @@ function entryCard(e,fromDash=false){const c=CATS[e.category];const snCount=entr
  const vis=visibleSerials(e);if(vis.length)fields+=fld('SN',vis.slice(0,6).join(', ')+(vis.length>6?' …':''),true);
  if((e.physical_serials||[]).length)fields+=fld('Physical SN',e.physical_serials.slice(0,6).join(', ')+(e.physical_serials.length>6?' …':''),true);
  const due=dueDate(e);
- fields+=fld('Owner',e.fields?.owner||OWNER[e.category])+fld('Due Date (SLA '+SLA_DAYS[e.category]+'d)',due?fmtDate(due)+(isOverdue(e)?' · OVERDUE':''):'')+fld('Next Action',e.fields?.next_action)+fld('Entered By',e.fields?.entered_by);
+ fields+=fld('Due Date (SLA '+SLA_DAYS[e.category]+'d)',due?fmtDate(due)+(isOverdue(e)?' · OVERDUE':''):'')+fld('Next Action',e.fields?.next_action)+fld('Entered By',e.fields?.entered_by);
  const commentsHtml=(e.comments||[]).length?`<div class="comments"><h4>Comment History (${e.comments.length})</h4>${e.comments.map(cm=>`<div class="comment">${esc(cm.text)}<div class="cmeta">${esc(cm.by||'')} · ${esc((cm.at||'').slice(0,16).replace('T',' '))}</div></div>`).join('')}</div>`:'';
  const attachHtml=(e.attachments||[]).length?`<div class="attachrow">${e.attachments.map((a,i)=>`<a href="${a.data}" download="${esc(a.name)}" target="_blank" rel="noopener">📎 ${esc(a.name)}</a>`).join('')}</div>`:'';
  const hist=(e.history||[]).slice(-1)[0];
  return `<div class="entry"><div class="entry-top"><div><div class="store">${esc(e.store_name)}</div>
- <div class="badges"><span class="issueid">${esc(e.fields?.issue_id||'')}</span><span class="pill">${c.label}</span><span class="statusbadge ${statusClass(e)}">${esc(e.status)}</span>${ageBadge(e)}<span class="pribadge ${esc(e.fields?.priority||'Medium')}">${esc(e.fields?.priority||'Medium')}</span>${hist?`<span class="mut" style="font-size:12px">Last: ${esc(hist.action)} by ${esc(hist.by||'')} · ${esc((hist.at||'').slice(0,10))}</span>`:''}</div></div>
+ <div class="badges"><span class="issueid">${esc(e.fields?.issue_id||'')}</span><span class="pill">${c.label}</span><span class="statusbadge ${statusClass(e)}">${esc(e.status)}</span>${ageBadge(e)}${hist?`<span class="mut" style="font-size:12px">Last: ${esc(hist.action)} by ${esc(hist.by||'')} · ${esc((hist.at||'').slice(0,10))}</span>`:''}</div></div>
  <div class="entry-actions">${snCount?`<button onclick="downloadSN('${e.id}')">${ICON.download} Download SN (${snCount})</button>`:''}
  <select onchange="changeStatus('${e.id}',this.value)">${c.statuses.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select>
  <button onclick="editEntry('${e.id}')">${ICON.edit} Edit</button><button class="danger" onclick="deleteEntry('${e.id}')">${ICON.trash} Delete</button></div></div>
@@ -407,8 +402,8 @@ function report(){const stores=[...new Set([...STORES,...activeEntries().map(e=>
 function reportEntries(){const store=$('#rStore').value,type=$('#rType').value,status=$('#rStatus').value,from=$('#rFrom').value,to=$('#rTo').value;
  return activeEntries().filter(e=>(!store||e.store_name===store)&&(type==='all'||type==='sn'||e.category===type)&&(status==='All'||e.status===status)&&(!from||(e.created_at||'').slice(0,10)>=from)&&(!to||(e.created_at||'').slice(0,10)<=to));}
 function previewReport(){const a=reportEntries();$('#rPreview').textContent=`Preview: ${a.length} entries · ${snRows(a).length-1} SN`;}
-function entryRows(list,includeSN){const rows=[['Issue ID','Store Name','Category','Status','Priority','Owner','Entered By','Age (days)','Due Date','Overdue','MO Number','Item Code','Next Action','Remarks','Details','Serial Numbers']];
- list.forEach(e=>rows.push([e.fields?.issue_id||'',e.store_name,CATS[e.category].label,e.status,e.fields?.priority||'',e.fields?.owner||OWNER[e.category],e.fields?.entered_by||'',ageDays(e)??'',dueDate(e)?fmtDate(dueDate(e)):'',isOverdue(e)?'Yes':'No',e.fields?.mo_number||'',e.fields?.item_code||'',e.fields?.next_action||'',e.fields?.remarks||'',Object.entries(e.fields||{}).map(([k,v])=>k+': '+v).join(' | '),includeSN?[...visibleSerials(e),...(e.physical_serials||[])].join(' '):'']));return rows;}
+function entryRows(list,includeSN){const rows=[['Issue ID','Store Name','Category','Status','Entered By','Age (days)','Due Date','Overdue','MO Number','Item Code','Next Action','Remarks','Details','Serial Numbers']];
+ list.forEach(e=>rows.push([e.fields?.issue_id||'',e.store_name,CATS[e.category].label,e.status,e.fields?.entered_by||'',ageDays(e)??'',dueDate(e)?fmtDate(dueDate(e)):'',isOverdue(e)?'Yes':'No',e.fields?.mo_number||'',e.fields?.item_code||'',e.fields?.next_action||'',e.fields?.remarks||'',Object.entries(e.fields||{}).filter(([k])=>k!=='owner'&&k!=='priority').map(([k,v])=>k+': '+v).join(' | '),includeSN?[...visibleSerials(e),...(e.physical_serials||[])].join(' '):'']));return rows;}
 function generateReport(){const a=reportEntries(),fmt=$('#rFmt').value,inc=$('#rSN').value==='yes',type=$('#rType').value;
  if(fmt==='csv'||!window.XLSX){download('Issue_Tracker_Report.csv',csv(type==='sn'?snRows(a):entryRows(a,inc)));return;}
  const wb=XLSX.utils.book_new();
