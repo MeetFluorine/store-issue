@@ -142,7 +142,7 @@ html[data-theme="dark"] .agebadge.old{background:#4A3410;color:#F5C86B}
 <script src="config.js"></script>
 <script>
 const CATS={
- outward:{label:'Outward Pending',statuses:['Pending','Resolved'],sn:'single',fields:[['receiving_date','Date of Receiving','date'],['transport_detail','Transport Detail','text'],['mo_number','MO Number','text'],['item_code','Item Code','text']]},
+ outward:{label:'Outward Pending',statuses:['Pending','Resolved'],sn:'optional',fields:[['receiving_date','Date of Receiving','date'],['transport_detail','Transport Detail','text'],['mo_number','MO Number','text'],['item_code','Item Code','text']]},
  s2w:{label:'S2W Dispatched MO',statuses:['Dispatched','Inward Pending','Cancelled','Inward Done'],sn:'single',fields:[['dispatch_subject','Dispatch Mail Subject','text'],['dispatch_date','Dispatch Date','date'],['mo_number','MO Number(s) (comma separated)','text'],['qty','Qty','number'],['vehicle_no','Vehicle No','text'],['driver_name','Driver Name','text'],['driver_number','Driver Number','tel']]},
  mismatch:{label:'Mismatched Deliveries',statuses:['Pending','Resolved'],sn:'physical',fields:[['i360_number','i360 Number','text'],['mo_number','MO Number','text']]},
  short:{label:'Short Deliveries',statuses:['Pending','Resolved'],fields:[['driver_name','Driver Name','text'],['vehicle','Vehicle','text'],['driver_mobile','Driver Mobile Number','tel'],['receiving_date','Date of Receiving','date'],['mo_number','MO Number','text'],['mo_qty','MO Qty','number'],['received_qty','Received Qty','number'],['item_code','Item Code','text']]},
@@ -237,6 +237,10 @@ function snInputs(cat,e={}){const c=CATS[cat];if(!c.sn)return'';
   return `<label>Serial Numbers (required) — Add SN Manually (Serial Number, MO Number)</label><textarea name="serials" rows="6" placeholder="One per line: Serial Number, MO Number">${esc(lines)}</textarea>
   <label>Or Attach Excel Sheet (columns: Serial Number, MO Number)</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','s2w')">
   <div class="row" style="margin-top:8px"><button type="button" onclick="downloadSNFormat()">${ICON.download} Download SN Upload Format</button></div><p class="mut" id="snCount"></p>`;}
+ if(cat==='outward'){const type=e.fields?.item_type||((e.serials||[]).length?'Serialized':'Non-Serialized');
+  return `<label>Item Type</label><select name="item_type" onchange="document.getElementById('outwardSN').style.display=this.value==='Serialized'?'':'none'"><option ${type==='Serialized'?'selected':''}>Serialized</option><option ${type==='Non-Serialized'?'selected':''}>Non-Serialized</option></select>
+  <div id="outwardSN" style="display:${type==='Serialized'?'':'none'}"><label>Enter Serial Numbers (required)</label><textarea name="serials" rows="5" placeholder="One SN per line, or paste Excel column">${esc((e.serials||[]).join('\n'))}</textarea>
+  <label>Or Attach Serial Numbers Excel Sheet</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','${cat}')"><p class="mut" id="snCount"></p></div>`;}
  return `<label>Serial Numbers (required) — Add SN Manually</label><textarea name="serials" rows="5" placeholder="One SN per line, or paste Excel column">${esc((e.serials||[]).join('\n'))}</textarea>
  <label>Or Attach Excel Sheet</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','${cat}')"><p class="mut" id="snCount"></p>`;}
 async function attachSN(input,target,cat){const file=input.files[0];if(!file)return;
@@ -267,7 +271,7 @@ function visibleSerials(e){const all=e.serials||[];if(e.category!=='s2w')return 
 function entrySNCount(e){return visibleSerials(e).length+(e.physical_serials||[]).length}
 function downloadSNFormat(){download('S2W_SN_Upload_Format.csv',csv([['Serial Number','MO Number'],['EXAMPLE_SN_001','51573307'],['EXAMPLE_SN_002','51573307']]));}
 function toggleOtherIssue(sel){const wrap=document.getElementById('wrap-other_issue_type');if(wrap)wrap.style.display=(sel&&sel.value==='Other')?'':'none';}
-function parseSN(t){return [...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x&&!/^(sn|serial|serial_number|system|physical)$/i.test(x))) ]}
+function parseSN(t){return [...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^[A-Za-z0-9-]{6,}$/.test(x)&&/\d/.test(x)&&!/^(sn|serial|serial_number|system|physical)$/i.test(x))) ]}
 function statusChips(cat){const a=activeEntries().filter(e=>e.category===cat);const c=CATS[cat];
  let chips='';
  if(cat==='s2w'){chips=`<button class="chip pend" onclick="setFilter('Inward Pending')">${a.filter(e=>e.status==='Inward Pending'||e.status==='Dispatched').length} Pending</button><button class="chip done" onclick="setFilter('Inward Done')">${a.filter(e=>e.status==='Inward Done').length} Inward Done</button><button class="chip cancel" onclick="setFilter('Cancelled')">${a.filter(e=>e.status==='Cancelled').length} Cancelled</button>`;}
@@ -328,8 +332,10 @@ async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.ta
  const today=new Date().toISOString().slice(0,10);
  for(const k of ['receiving_date','dispatch_date','order_date'])if(fields[k]&&fields[k]>today)return alert('Date cannot be in future.');
  if(['Resolved','Delivered','Inward Done'].includes(status)&&!fields.remarks&&!(fd.get('new_comment')||'').trim())return alert('Resolution remark is mandatory when status is Resolved / Done.');
+ if(cat==='outward'){fields.item_type=fd.get('item_type')||'Non-Serialized';}
  const parsed=cat==='s2w'?parseSNMO(fd.get('serials')):{serials:parseSN(fd.get('serials')),sn_mo:{}};
- const serials=parsed.serials,sn_mo=parsed.sn_mo,physical=parseSN(fd.get('physical_serials'));
+ const serials=(cat==='outward'&&fields.item_type!=='Serialized')?[]:parsed.serials,sn_mo=parsed.sn_mo,physical=parseSN(fd.get('physical_serials'));
+ if(cat==='outward'&&fields.item_type==='Serialized'&&!serials.length)return alert('Serialized item selected — add SN manually or attach Excel sheet.');
  if(c.sn==='single'&&!serials.length)return alert('SN is required. Add manually or attach Excel sheet.');
  if(c.sn==='physical'&&!physical.length)return alert('Physical SN is required.');
  const old=editing?entries.find(x=>x.id===editing):null;
