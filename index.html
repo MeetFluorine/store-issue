@@ -209,9 +209,9 @@ function dashboard(){const act=activeEntries();const p=act.filter(e=>isOpen(e)).
  $('#view').innerHTML=`<div class="pagehead"><div><h1>Dashboard</h1><p>Track and manage delivery issues at a glance. Rajasthan stores only.</p></div>
  <div class="searchbox">${ICON.search}<input placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashboardList()"></div></div>
  <div class="kpigrid">
-  <div class="kpicard"><span class="kpiicon total">${ICON.layers}</span><div><div class="kpi">${p}</div><div class="kpilabel">Total Open Cases</div></div></div>
-  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${r}</div><div class="kpilabel">Resolved (incl. Inward Done)</div></div></div>
-  <div class="kpicard"><span class="kpiicon pend">${ICON.clock}</span><div><div class="kpi">${p}</div><div class="kpilabel">Pending (incl. Cancelled)</div></div></div></div>
+  <div class="kpicard"><span class="kpiicon total">${ICON.layers}</span><div><div class="kpi">${act.length}</div><div class="kpilabel">Total Registered Cases</div></div></div>
+  <div class="kpicard"><span class="kpiicon pend">${ICON.clock}</span><div><div class="kpi">${p}</div><div class="kpilabel">Total Pending Cases</div></div></div>
+  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${r}</div><div class="kpilabel">Resolved (incl. Inward Done)</div></div></div></div>
  <h3 class="sec">Aging — Open Issues</h3><div class="agegrid">
   <div class="agecard"><div class="n">${bucket(0,2)}</div><div class="l">0–2 days</div></div>
   <div class="agecard"><div class="n">${bucket(3,7)}</div><div class="l">3–7 days</div></div>
