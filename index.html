@@ -330,6 +330,100 @@ html[data-theme="dark"] .attn{background:#1B2F52}
  .bottomNav button{font-size:10.5px}
  .entry-actions button{font-size:12.5px}
 }
+
+/* ===== Premium redesign (Modern Operations Dashboard) ===== */
+:root{--orange:#F26522;--orange2:#FF8A3D;--lav:#EEF0FA;--radius:18px;--bg:#F2F3FA;--line:#E4E6F2;--softline:#ECEEF7;--shadow:0 2px 6px rgba(23,43,77,.05),0 14px 34px rgba(23,43,77,.07)}
+body{background:linear-gradient(160deg,#F7F7FE 0%,#EEF0FA 45%,#F4F7FF 100%);background-attachment:fixed}
+html[data-theme="dark"] body{background:linear-gradient(160deg,#0B1526,#101E38 60%,#0E1626)}
+aside{background:linear-gradient(180deg,#1B3260,#101F3E 70%,#0D1A33)}
+nav button.active{background:linear-gradient(90deg,rgba(242,101,34,.28),rgba(255,255,255,.10));box-shadow:inset 3px 0 0 var(--orange)}
+.card,.panel,.entry,.kpicard,.catcard,.agecard{border-radius:18px;box-shadow:var(--shadow)}
+button{border-radius:12px}button.primary,button.gold{background:linear-gradient(135deg,#1B3260,#14264A);border-color:#14264A}
+button.primary:hover,button.gold:hover{background:linear-gradient(135deg,#F26522,#E0521A);border-color:#E0521A}
+.pillbtn.active{background:#172B4D;border-color:#172B4D}
+input,select,textarea{border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:#F2A37E;box-shadow:0 0 0 3px rgba(242,101,34,.14)}
+.pagehead h1,.pagehead h2{color:var(--navy);letter-spacing:-.025em}
+.dashTop{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px 14px;margin-bottom:12px}
+html[data-theme="dark"] .dashTop{background:rgba(23,35,58,.9)}
+.dashBurger{display:none;width:44px;height:44px;padding:0;border-radius:13px;color:var(--navy)}
+.dashBurger svg{width:22px;height:22px}
+.dashBrand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.dashBrand img{height:36px;width:auto;max-width:150px;object-fit:contain;background:#fff;border-radius:10px;padding:4px 8px}
+.dashBrand b{display:block;font-size:16.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dashBrand span{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rangeFilter{display:flex;align-items:center;gap:9px;margin:0;color:var(--mut);font-size:12.5px;font-weight:600}
+.rangeFilter select{width:auto;min-height:42px;font-weight:600;color:var(--navy);background:var(--input)}
+.welcome{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:24px 26px;background:radial-gradient(560px 240px at 88% -30%,rgba(242,101,34,.55),transparent 60%),radial-gradient(420px 220px at 65% 130%,rgba(59,130,246,.45),transparent 60%),linear-gradient(120deg,#0E1E3D,#1B3260 58%,#27457E);box-shadow:0 18px 42px rgba(20,38,74,.28)}
+.welcome h1{margin:0;font-size:30px;letter-spacing:-.02em}
+.welcome p{margin:5px 0 0;color:#C9D6EE;font-size:15px}
+.welcomeChips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.welcomeChips span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600}
+.welcomeArt{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:210px;height:96px;pointer-events:none}
+.welcomeArt::before{content:'';position:absolute;left:0;right:64px;top:50%;border-top:3px dashed rgba(255,255,255,.4)}
+.routeDot{position:absolute;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--orange)}
+.routeDot.d1{left:0}.routeDot.d2{left:52px}.routeDot.d3{left:104px}
+.welcomeTruck{position:absolute;right:0;top:50%;transform:translateY(-50%);width:62px;height:62px;border-radius:18px;background:linear-gradient(140deg,var(--orange2),var(--orange));display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(242,101,34,.45)}
+.welcomeTruck svg{width:34px;height:34px;color:#fff}
+.dashSearch{width:100%;min-width:0}
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi4 .dashkpi{display:flex;gap:13px;align-items:center;padding:16px;border-radius:18px}
+.kIcon{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.kIcon svg{width:23px;height:23px}
+.kPend .kIcon{background:#FFF3E4;color:#D97706}.kReg .kIcon{background:#E8F0FE;color:#2563EB}
+.kRes .kIcon{background:#E8F8EF;color:#15803D}.kOver .kIcon{background:#FDECEC;color:#DC2626}
+.kpi4 .n{font-size:29px}.kpi4 .l{font-size:13.5px;color:var(--mut);font-weight:600;margin-top:0}
+.metric2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metricCard{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:15px 18px}
+.metricHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.metricHead b{font-size:22px;color:var(--navy)}.metricHead b.green{color:var(--ok)}
+.metricTrack{height:9px;border-radius:99px;background:var(--softline);overflow:hidden;margin:11px 0 8px}
+.metricTrack>div{height:100%;border-radius:99px;transition:width .5s ease}
+.metricCard p{margin:0;color:var(--mut);font-size:12.5px}
+.attn{border-radius:18px;background:linear-gradient(135deg,#172B4D,#223E6E);box-shadow:var(--shadow)}
+.panel{padding:18px}.panel h3{letter-spacing:-.01em}
+.panelHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.panelHead .sub{margin-bottom:6px}
+.segFilter{display:flex;background:var(--softline);border-radius:999px;padding:3px;gap:2px}
+.segFilter button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:700;font-size:12.5px;color:var(--mut);min-height:34px}
+.segFilter button.active{background:#172B4D;color:#fff;box-shadow:0 4px 12px rgba(20,38,74,.3)}
+.span12{grid-column:span 12}
+.flow .bar{width:14px}
+.kpi4 .dashkpi:nth-child(n){grid-column:auto;order:0;background:var(--card);color:inherit;border-color:var(--line)}
+.kpi4 .dashkpi:nth-child(2) .n{color:var(--navy)!important;font-size:29px}
+.kpi4 .dashkpi:nth-child(2) .s{color:var(--mut)}
+.barrow .storeName{white-space:normal;word-break:break-word;line-height:1.25}
+.track{border-radius:99px;height:14px}.stackbar{border-radius:99px;height:22px}
+.latestrow{border-radius:12px;padding:11px 8px}
+.legend button{border-radius:999px}
+@media(max-width:1250px){.kpi4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){
+ .content{padding:10px 10px calc(112px + env(safe-area-inset-bottom))}
+ .dashTop{top:8px;padding:8px 10px;gap:9px;border-radius:16px}
+ .dashBurger{display:inline-flex;flex:0 0 44px}
+ .dashBrand img{display:none}.dashBrand b{font-size:15px}.dashBrand span{font-size:11px}
+ .rangeFilter span{display:none}.rangeFilter select{min-height:44px;font-size:13.5px;padding:8px 9px}
+ .welcome{padding:19px 18px;border-radius:20px}.welcome h1{font-size:25px}.welcome p{font-size:13.5px}
+ .welcomeArt{display:none}.welcomeChips{margin-top:13px}
+ .kpi4{grid-template-columns:1fr 1fr;gap:10px}
+ .kpi4 .dashkpi{padding:13px;gap:10px;border-radius:16px;align-items:flex-start}
+ .kIcon{width:38px;height:38px;flex-basis:38px;border-radius:12px}.kIcon svg{width:20px;height:20px}
+ .kpi4 .n{font-size:24px}.kpi4 .dashkpi:nth-child(2) .n{font-size:24px}.flow .bar{width:9px}.kpi4 .s{font-size:11.5px}
+ .metric2{grid-template-columns:1fr 1fr;gap:10px}
+ .metricCard{padding:13px 14px;border-radius:16px}.metricHead{flex-direction:column;gap:2px}
+ .metricHead span{font-size:12.5px;color:var(--mut)}.metricHead b{font-size:20px}
+ .panel{border-radius:16px}
+ /* Floating bottom navigation */
+ .bottomNav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:24px;padding:7px 8px;box-shadow:0 18px 44px rgba(20,38,74,.24);background:rgba(255,255,255,.94);backdrop-filter:blur(16px)}
+ html[data-theme="dark"] .bottomNav{background:rgba(23,35,58,.94)}
+ .bottomNav button.active{color:var(--orange)}
+ .bottomNav button.active::before{display:none}
+ .bottomNav .addBtn{background:linear-gradient(140deg,var(--orange2),var(--orange));border-color:var(--bg);box-shadow:0 12px 28px rgba(242,101,34,.45)}
+ html[data-theme="dark"] .bottomNav .addBtn{background:linear-gradient(140deg,var(--orange2),var(--orange));color:#fff}
+ .formActions{bottom:calc(104px + env(safe-area-inset-bottom))}
+ #toastWrap{bottom:calc(118px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.kpi4 .dashkpi{padding:11px}.kIcon{display:none}.metric2{grid-template-columns:1fr}}
 </style></head><body>
 <div class="app">
 <aside id="sidebar">
@@ -474,7 +568,8 @@ function aging(e){const a=ageDays(e);return a===null?'':a+' days'}
 function render(){ if(loading&&!entries.length)return showSkeleton();
  if(loadError&&!entries.length){$('#view').innerHTML=`<div class="card empty"><h3>Entries could not be loaded</h3><p class="mut">${esc(loadError)}</p><button class="primary" onclick="load()">Retry</button></div>`;return;}
  if(current==='dashboard')return dashboard(); if(current==='resolved')return resolvedCases(); if(current==='report')return report(); if(current==='dataquality')return dataQuality(); category(current); }
-let dashShowAll=false;const dashHidden=new Set();
+let dashShowAll=false,dashWeeks=8;const dashHidden=new Set();
+function setDashWeeks(n){dashWeeks=[4,8,12].includes(+n)?+n:8;dashboard()}
 const CAT_COLORS={outward:'#2563EB',s2w:'#7C4DBE',mismatch:'#DC2626',short:'#D97706',notdelivery:'#0891B2',it:'#059669'};
 function entryCreated(e){const d=e.created_at?new Date(e.created_at):issueDate(e);return d&&!isNaN(d)?d:null}
 function resolvedDate(e){if(!isResolved(e))return null;
@@ -485,20 +580,20 @@ function resolvedDate(e){if(!isResolved(e))return null;
  return null}
 function resolutionDays(e){const r=resolvedDate(e),c=entryCreated(e);if(!r||!c)return null;return Math.max(0,(r-c)/86400000)}
 function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
-function dashStats(act,now){
- now=now||new Date();const open=act.filter(e=>isOpen(e)),res=act.filter(e=>isResolved(e));
+function dashStats(act,now,weeksCount){
+ now=now||new Date();weeksCount=[4,8,12].includes(weeksCount)?weeksCount:8;const open=act.filter(e=>isOpen(e)),res=act.filter(e=>isResolved(e));
  const cur=weekStart(now),weeks=[];
- for(let i=7;i>=0;i--){const s=new Date(cur);s.setDate(s.getDate()-i*7);
+ for(let i=weeksCount-1;i>=0;i--){const s=new Date(cur);s.setDate(s.getDate()-i*7);
   weeks.push({start:s,end:new Date(s.getTime()+7*86400000),label:s.toLocaleDateString('en-IN',{day:'numeric',month:'short'})});}
  const wi=d=>{if(!d)return -1;return weeks.findIndex(w=>d>=w.start&&d<w.end)};
  const catTrend={},catOpen={},catRes={},catAvg={};
- Object.keys(CATS).forEach(k=>{catTrend[k]=Array(8).fill(0);
+ Object.keys(CATS).forEach(k=>{catTrend[k]=Array(weeksCount).fill(0);
   catOpen[k]=open.filter(e=>e.category===k).length;catRes[k]=res.filter(e=>e.category===k).length;
   const ds=res.filter(e=>e.category===k).map(resolutionDays).filter(v=>v!==null);
   catAvg[k]={avg:ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:null,n:ds.length};});
- const reg=Array(8).fill(0),closed=Array(8).fill(0);
- act.forEach(e=>{const i=wi(entryCreated(e));if(i>=0){reg[i]++;if(catTrend[e.category])catTrend[e.category][i]++}
-  const j=wi(resolvedDate(e));if(j>=0)closed[j]++;});
+ const reg=Array(weeksCount).fill(0),closed=Array(weeksCount).fill(0),s2wReg=Array(weeksCount).fill(0),s2wClosed=Array(weeksCount).fill(0);
+ act.forEach(e=>{const i=wi(entryCreated(e));if(i>=0){reg[i]++;if(catTrend[e.category])catTrend[e.category][i]++;if(e.category==='s2w')s2wReg[i]++}
+  const j=wi(resolvedDate(e));if(j>=0){closed[j]++;if(e.category==='s2w')s2wClosed[j]++;}});
  const allDays=res.map(resolutionDays).filter(v=>v!==null);
  const aging=[0,0,0,0];open.forEach(e=>{const a=ageDays(e);if(a===null)return;
   aging[a<=2?0:a<=7?1:a<=14?2:3]++;});
@@ -506,11 +601,11 @@ function dashStats(act,now){
  const stores=Object.entries(storeMap).map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
  const cancelledEntries=open.filter(e=>e.category==='s2w'&&(cancelledMos(e).length||e.status==='Cancelled'));
  const cancelledMOCount=cancelledEntries.reduce((n,e)=>n+(cancelledMos(e).length||moList(e.fields?.mo_number).length),0);
- return {total:act.length,pending:open.length,resolved:res.length,open,res,weeks,catTrend,reg,closed,catOpen,catRes,catAvg,aging,stores,
+ return {total:act.length,pending:open.length,resolved:res.length,open,res,weeks,weeksCount,catTrend,reg,closed,s2wReg,s2wClosed,catOpen,catRes,catAvg,aging,stores,
   rate:act.length?res.length/act.length*100:0,
   avgDays:allDays.length?allDays.reduce((a,b)=>a+b,0)/allDays.length:null,avgN:allDays.length,
   overdue:open.filter(isOverdue).length,cancelledEntries,cancelledMOCount,
-  newThisWeek:reg[7],closedThisWeek:closed[7]};}
+  newThisWeek:reg[weeksCount-1],closedThisWeek:closed[weeksCount-1]};}
 function dashTip(ev,el){let t=document.getElementById('dashTip');
  if(!t){t=document.createElement('div');t.id='dashTip';document.body.appendChild(t);}
  t.textContent=el.dataset.tip||'';t.classList.add('show');
@@ -519,31 +614,32 @@ function dashTip(ev,el){let t=document.getElementById('dashTip');
 function dashTipHide(){const t=document.getElementById('dashTip');if(t)t.classList.remove('show')}
 function tipAttrs(text){return `data-tip="${esc(text)}" onmouseenter="dashTip(event,this)" onmousemove="dashTip(event,this)" onmouseleave="dashTipHide()" onclick="dashTip(event,this)"`}
 function toggleDashCat(k){dashHidden.has(k)?dashHidden.delete(k):dashHidden.add(k);dashboard()}
-function dashboard(){const act=activeEntries(),s=dashStats(act),del=entries.filter(e=>e.deleted_at);
+function dashboard(){const act=activeEntries(),s=dashStats(act,new Date(),dashWeeks),del=entries.filter(e=>e.deleted_at);
  const snTotal=act.reduce((n,e)=>n+entrySNCount(e),0);
  const fmt1=v=>v===null?'—':v.toFixed(1);
  /* attention insights, computed from real data */
+ const half=Math.floor(s.weeksCount/2);
  let rising=null;Object.keys(CATS).forEach(k=>{const t=s.catTrend[k];
-  const prev=t.slice(0,4).reduce((a,b)=>a+b,0),last=t.slice(4).reduce((a,b)=>a+b,0);
+  const prev=t.slice(0,half).reduce((a,b)=>a+b,0),last=t.slice(half).reduce((a,b)=>a+b,0);
   if(!rising||last-prev>rising.diff)rising={k,prev,last,diff:last-prev};});
  const reg8=s.reg.reduce((a,b)=>a+b,0),res8=s.closed.reduce((a,b)=>a+b,0);
  let fastest=null;Object.keys(CATS).forEach(k=>{const a=s.catAvg[k];
   if(a.avg!==null&&(!fastest||a.avg<fastest.avg))fastest={k,avg:a.avg};});
  const attn=[
-  rising&&rising.diff>0?{h:CATS[rising.k].label+' cases are rising',p:`${rising.last} new cases in the last 4 weeks vs ${rising.prev} in the 4 weeks before — the fastest-growing category.`}
-   :{h:'No category is rising fast',p:'New cases in the last 4 weeks are not above the previous 4 weeks for any category.'},
+  rising&&rising.diff>0?{h:CATS[rising.k].label+' cases are rising',p:`${rising.last} new cases in the last ${s.weeksCount-half} weeks vs ${rising.prev} in the ${half} weeks before — the fastest-growing category.`}
+   :{h:'No category is rising fast',p:'New cases in the recent half of the selected period are not above the earlier half for any category.'},
   {h:s.aging[3]+' cases pending over 15 days',p:s.pending?`${Math.round(s.aging[3]/s.pending*100)}% of all pending cases. Clearing this bucket cuts the oldest pendency first.`:'No pending cases right now.'},
-  {h:res8>=reg8?'Resolution is keeping pace':'Resolution is behind inflow',p:`${res8} cases resolved vs ${reg8} registered in the last 8 weeks.${fastest?' '+CATS[fastest.k].label+' closes fastest at '+fastest.avg.toFixed(1)+' days on average.':''}`}];
+  {h:res8>=reg8?'Resolution is keeping pace':'Resolution is behind inflow',p:`${res8} cases resolved vs ${reg8} registered in the last ${s.weeksCount} weeks.${fastest?' '+CATS[fastest.k].label+' closes fastest at '+fastest.avg.toFixed(1)+' days on average.':''}`}];
  /* category trend SVG */
  const W=720,H=260,L=34,R=16,T=14,B=30,maxT=Math.max(2,...Object.values(s.catTrend).flat());
- const X=i=>L+i*(W-L-R)/7,Y=v=>T+(H-T-B)*(1-v/maxT);
+ const X=i=>L+i*(W-L-R)/Math.max(1,s.weeksCount-1),Y=v=>T+(H-T-B)*(1-v/maxT);
  const trendLines=Object.keys(CATS).filter(k=>!dashHidden.has(k)).map(k=>{
   const pts=s.catTrend[k].map((v,i)=>X(i)+','+Y(v)).join(' ');
   const circles=s.catTrend[k].map((v,i)=>`<circle class="pt" cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="var(--card)" stroke="${CAT_COLORS[k]}" stroke-width="2.5" ${tipAttrs(CATS[k].label+' — Week of '+s.weeks[i].label+': '+v+' new case'+(v===1?'':'s'))}/>`).join('');
   return `<polyline points="${pts}" fill="none" stroke="${CAT_COLORS[k]}" stroke-width="2.5" stroke-linejoin="round"/>${circles}`;}).join('');
  const grid=[0,.5,1].map(f=>{const v=Math.round(maxT*f);return `<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="4" y="${Y(v)+4}">${v}</text>`}).join('');
  const xlabels=s.weeks.map((w,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${w.label}</text>`).join('');
- const legend=Object.keys(CATS).map(k=>{const t=s.catTrend[k],d=t[7]-t[0];
+ const legend=Object.keys(CATS).map(k=>{const t=s.catTrend[k],d=t[t.length-1]-t[0];
   return `<button class="${dashHidden.has(k)?'off':''}" onclick="toggleDashCat('${k}')" title="Show or hide this line"><span class="dot" style="background:${CAT_COLORS[k]}"></span>${CATS[k].label} ${d>0?'▲ '+d:d<0?'▼ '+(-d):'■ 0'}</button>`}).join('');
  /* aging */
  const ageLabels=['0–2 days','3–7 days','8–14 days','15+ days'],ageColors=['#059669','#F59E0B','#EA580C','#DC2626'];
@@ -570,36 +666,63 @@ function dashboard(){const act=activeEntries(),s=dashStats(act),del=entries.filt
   return `<div class="barrow"><span class="bl">${CATS[k].label}</span><div class="track">${a.avg!==null?`<div style="width:${a.avg/maxA*100}%;background:${CAT_COLORS[k]}" ${tipAttrs(CATS[k].label+' — Avg resolution: '+a.avg.toFixed(1)+' days ('+a.n+' resolved)')}></div>`:''}</div><span class="bv">${a.avg===null?'—':a.avg.toFixed(1)+' d'}</span></div>`;}).join('');
  /* store-wise pending */
  const topStores=s.stores.slice(0,8),maxS=Math.max(1,...topStores.map(x=>x.n));
- const storeRows=topStores.length?topStores.map(x=>`<div class="barrow"><span class="bl" title="${esc(x.name)}">${esc(x.name)}</span><div class="track"><div style="width:${x.n/maxS*100}%;background:#33475B" ${tipAttrs(x.name+' — Pending: '+x.n+' case'+(x.n===1?'':'s'))}></div></div><span class="bv">${x.n}</span></div>`).join('')
+ const storeRows=topStores.length?topStores.map(x=>`<div class="barrow"><span class="bl storeName" title="${esc(x.name)}">${esc(x.name)}</span><div class="track"><div style="width:${x.n/maxS*100}%;background:#33475B" ${tipAttrs(x.name+' — Pending: '+x.n+' case'+(x.n===1?'':'s'))}></div></div><span class="bv">${x.n}</span></div>`).join('')
   :'<p class="mut">No pending cases.</p>';
  /* cancelled MO focus */
  const canc=s.cancelledEntries.slice().sort((a,b)=>(ageDays(b)??-1)-(ageDays(a)??-1)).slice(0,5);
  const cancRows=canc.length?canc.map(e=>{const mos=cancelledMos(e).length?cancelledMos(e):moList(e.fields?.mo_number);
    return `<div class="latestrow" onclick="go('s2w')"><div><div class="t">${esc(e.store_name)}</div><div class="m">Cancelled MO: ${esc(mos.join(', ')||'—')} · ${cancelledSerials(e).length} SN</div></div><span class="agebadge critical">Age ${ageDays(e)??'—'} days</span></div>`;}).join('')
   :'<p class="mut">No cancelled MOs pending.</p>';
- $('#view').innerHTML=`<div class="pagehead" style="margin-bottom:12px"><div><h1>Dashboard</h1><p>Trends, aging and resolution health — Rajasthan stores only.</p></div>
- <div class="searchbox">${ICON.search}<input placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashShowAll=false;dashboardList()"></div></div>
+ /* S2W dispatch trend: registered vs resolved, line chart */
+ const maxS2=Math.max(2,...s.s2wReg,...s.s2wClosed);
+ const Y2=v=>T+(H-T-B)*(1-v/maxS2);
+ const s2wLine=(arr,color,label)=>`<polyline points="${arr.map((v,i)=>X(i)+','+Y2(v)).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+arr.map((v,i)=>`<circle class="pt" cx="${X(i)}" cy="${Y2(v)}" r="4.5" fill="var(--card)" stroke="${color}" stroke-width="2.5" ${tipAttrs('S2W '+label+' — Week of '+s.weeks[i].label+': '+v)}/>`).join('');
+ const s2wGrid=[0,.5,1].map(f=>{const v=Math.round(maxS2*f);return `<line class="grid" x1="${L}" x2="${W-R}" y1="${Y2(v)}" y2="${Y2(v)}"/><text x="4" y="${Y2(v)+4}">${v}</text>`}).join('');
+ const weekSeg=[4,8,12].map(n=>`<button class="${dashWeeks===n?'active':''}" onclick="setDashWeeks(${n})" aria-pressed="${dashWeeks===n}">${n}W</button>`).join('');
+ $('#view').innerHTML=`<div class="dashTop">
+  <button class="dashBurger" onclick="document.body.classList.toggle('navopen')" aria-label="Open menu">${ICON.menu}</button>
+  <div class="dashBrand"><img src="shadowfax-logo.png" alt="Shadowfax"><div><b>Store Issue Tracker</b><span>Rajasthan Circle · Operations Dashboard</span></div></div>
+  <label class="rangeFilter"><span>Date range</span><select onchange="setDashWeeks(this.value)" aria-label="Date range">
+   <option value="4" ${dashWeeks===4?'selected':''}>Last 4 Weeks</option>
+   <option value="8" ${dashWeeks===8?'selected':''}>Last 8 Weeks</option>
+   <option value="12" ${dashWeeks===12?'selected':''}>Last 12 Weeks</option></select></label>
+ </div>
  <div class="dashwrap">
- <div class="dashkpis">
-  <div class="dashkpi"><div class="n">${s.total}</div><div class="l">Total Registered</div><div class="s">${s.newThisWeek} new this week</div></div>
-  <div class="dashkpi"><div class="n amber">${s.pending}</div><div class="l">Total Pending</div><div class="s">incl. ${s.cancelledMOCount} cancelled MO${s.cancelledMOCount===1?'':'s'}</div></div>
-  <div class="dashkpi" onclick="go('resolved')" style="cursor:pointer" title="Open Resolved Cases"><div class="n green">${s.resolved}</div><div class="l">Resolved</div><div class="s">${s.closedThisWeek} closed this week</div></div>
-  <div class="dashkpi"><div class="n green">${s.rate.toFixed(1)}%</div><div class="l">Resolution Rate</div><div class="s">of all registered cases</div></div>
-  <div class="dashkpi"><div class="n">${fmt1(s.avgDays)}${s.avgDays!==null?' days':''}</div><div class="l">Avg Resolution Time</div><div class="s">entry → resolved${s.avgN?' · '+s.avgN+' cases':''}</div></div>
-  <div class="dashkpi"><div class="n red">${s.overdue}</div><div class="l">Overdue</div><div class="s">${s.aging[3]} pending over 15 days</div></div>
+ <section class="welcome"><div class="welcomeText"><h1>Hello 👋</h1><p>Here's your store issue overview</p>
+  <div class="welcomeChips"><span>${s.pending} pending</span><span>${s.overdue} overdue</span><span>${s.rate.toFixed(1)}% resolved</span></div></div>
+  <div class="welcomeArt" aria-hidden="true"><span class="routeDot d1"></span><span class="routeDot d2"></span><span class="routeDot d3"></span><span class="welcomeTruck">${ICON.s2w}</span></div>
+ </section>
+ <div class="searchbox dashSearch">${ICON.search}<input placeholder="Search store / MO / SN..." value="${esc(search)}" oninput="search=this.value;dashShowAll=false;dashboardList()"></div>
+ <div class="kpi4">
+  <div class="dashkpi kPend"><span class="kIcon">${ICON.clock}</span><div><div class="n amber">${s.pending}</div><div class="l">Pending</div><div class="s">incl. ${s.cancelledMOCount} cancelled MO${s.cancelledMOCount===1?'':'s'}</div></div></div>
+  <div class="dashkpi kReg"><span class="kIcon">${ICON.layers}</span><div><div class="n">${s.total}</div><div class="l">Registered</div><div class="s">${s.newThisWeek} new this week</div></div></div>
+  <div class="dashkpi kRes" onclick="go('resolved')" style="cursor:pointer" title="Open Resolved Cases"><span class="kIcon">${ICON.check}</span><div><div class="n green">${s.resolved}</div><div class="l">Resolved</div><div class="s">${s.closedThisWeek} closed this week</div></div></div>
+  <div class="dashkpi kOver"><span class="kIcon">${ICON.dataquality}</span><div><div class="n red">${s.overdue}</div><div class="l">Overdue</div><div class="s">${s.aging[3]} pending over 15 days</div></div></div>
+ </div>
+ <div class="metric2">
+  <div class="metricCard"><div class="metricHead"><span>Resolution Rate</span><b class="green">${s.rate.toFixed(1)}%</b></div>
+   <div class="metricTrack"><div style="width:${Math.min(100,s.rate)}%;background:linear-gradient(90deg,#059669,#34D399)"></div></div>
+   <p>${s.resolved} of ${s.total} registered cases resolved</p></div>
+  <div class="metricCard"><div class="metricHead"><span>Average Resolution Time</span><b>${fmt1(s.avgDays)}${s.avgDays!==null?' days':''}</b></div>
+   <div class="metricTrack"><div style="width:${s.avgDays===null?0:Math.min(100,s.avgDays/14*100)}%;background:linear-gradient(90deg,#F26522,#F59E0B)"></div></div>
+   <p>Entry → resolved${s.avgN?' · based on '+s.avgN+' resolved cases':' · no resolved date yet'}</p></div>
  </div>
  <div class="dashattn">${attn.map(a=>`<div class="attn"><h4>${esc(a.h)}</h4><p>${esc(a.p)}</p></div>`).join('')}</div>
  <div class="dashgrid">
-  <div class="panel span8"><span class="tag">Last 8 weeks</span><h3>Category Trend — New Cases per Week</h3><p class="sub">Which issue types are increasing or decreasing. Tap a category to show or hide its line.</p>
-   <div class="legend">${legend}</div>
-   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Category trend chart">${grid}${trendLines}${xlabels}</svg>
-   ${rising?`<div class="insight"><b>Reading:</b> ${rising.diff>0?esc(CATS[rising.k].label)+' is rising fastest — '+rising.last+' new cases in the last 4 weeks vs '+rising.prev+' before.':'No category is rising faster than the previous 4 weeks.'}</div>`:''}
+  <div class="panel span8"><div class="panelHead"><div><h3>S2W Dispatch Trend</h3><p class="sub">Registered vs resolved S2W cases per week.</p></div><div class="segFilter" role="group" aria-label="Trend range">${weekSeg}</div></div>
+   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="S2W dispatch trend chart">${s2wGrid}${s2wLine(s.s2wReg,'#F26522','Registered')}${s2wLine(s.s2wClosed,'#059669','Resolved')}${xlabels}</svg>
+   <div class="flowlegend"><span><span class="dot" style="background:#F26522"></span>Registered</span><span><span class="dot" style="background:#059669"></span>Resolved</span></div>
   </div>
   <div class="panel span4"><h3>Aging of Pending Cases</h3><p class="sub">How long the ${s.pending} pending cases have been open.</p>
    <div class="stackbar">${ageStack}</div><div class="barrows" style="margin-top:16px">${ageRows}</div>
    <div class="insight">${s.aging[3]} case${s.aging[3]===1?'':'s'} (${s.pending?Math.round(s.aging[3]/s.pending*100):0}%) are open more than 15 days.</div>
   </div>
-  <div class="panel span6"><span class="tag">Last 8 weeks</span><h3>Registered vs Resolved</h3><p class="sub">Weekly inflow against closures. Closures below inflow means pendency grows.</p>
+  <div class="panel span8"><span class="tag">Last ${dashWeeks} weeks</span><h3>Category Trend — New Cases per Week</h3><p class="sub">Which issue types are increasing or decreasing. Tap a category to show or hide its line.</p>
+   <div class="legend">${legend}</div>
+   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Category trend chart">${grid}${trendLines}${xlabels}</svg>
+   ${rising?`<div class="insight"><b>Reading:</b> ${rising.diff>0?esc(CATS[rising.k].label)+' is rising fastest — '+rising.last+' new cases in the recent half vs '+rising.prev+' before.':'No category is rising faster than the earlier half of this period.'}</div>`:''}
+  </div>
+  <div class="panel span4"><span class="tag">Last ${dashWeeks} weeks</span><h3>Registered vs Resolved</h3><p class="sub">Weekly inflow against closures. Closures below inflow means pendency grows.</p>
    <div class="flow">${flow}</div>
    <div class="flowlegend"><span><span class="dot" style="background:#2563EB"></span>Registered</span><span><span class="dot" style="background:#059669"></span>Resolved</span></div>
   </div>
@@ -616,7 +739,7 @@ function dashboard(){const act=activeEntries(),s=dashStats(act),del=entries.filt
   <div class="panel span6"><h3>Cancelled MO Focus</h3><p class="sub">${s.cancelledMOCount} cancelled MO${s.cancelledMOCount===1?'':'s'} in ${s.cancelledEntries.length} entr${s.cancelledEntries.length===1?'y':'ies'} — oldest first, needs closure / virtual MO decision.</p>
    ${cancRows}
   </div>
-  <div class="panel span6"><span class="tag">Latest</span><h3>Latest Entries</h3><p class="sub">Most recent entries across all categories.</p>
+  <div class="panel span12"><span class="tag">Latest</span><h3>Latest Entries</h3><p class="sub">Most recent entries across all categories.</p>
    <div id="dashList"></div>
    <div class="row" style="margin-top:12px"><button id="dashViewAll" onclick="dashShowAll=!dashShowAll;dashboardList()"></button>
    ${snTotal?`<button onclick="downloadAllEntriesSN()">${ICON.download} Download SN (${snTotal})</button>`:''}</div>
