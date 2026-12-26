@@ -601,7 +601,6 @@ function resolvedDate(e){if(!isResolved(e))return null;
  if(e.resolved_at){const d=new Date(e.resolved_at);if(!isNaN(d))return d}
  const h=(e.history||[]).filter(x=>x&&x.at&&/resolv|inward done|delivered/i.test(x.action||'')).map(x=>new Date(x.at)).filter(d=>!isNaN(d)).sort((a,b)=>b-a);
  if(h.length)return h[0];
- if(e.updated_at){const d=new Date(e.updated_at);if(!isNaN(d))return d}
  return null}
 function resolutionDays(e){const r=resolvedDate(e),c=entryCreated(e);if(!r||!c)return null;return Math.max(0,(r-c)/86400000)}
 function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
@@ -688,7 +687,7 @@ function dashboard(){const act=activeEntries(),s=dashStats(act,new Date(),dashWe
  /* avg resolution by category */
  const maxA=Math.max(1,...Object.values(s.catAvg).map(a=>a.avg||0));
  const avgRows=Object.keys(CATS).map(k=>{const a=s.catAvg[k];
-  return `<div class="barrow"><span class="bl">${CATS[k].label}</span><div class="track">${a.avg!==null?`<div style="width:${a.avg/maxA*100}%;background:${CAT_COLORS[k]}" ${tipAttrs(CATS[k].label+' — Avg resolution: '+a.avg.toFixed(1)+' days ('+a.n+' resolved)')}></div>`:''}</div><span class="bv">${a.avg===null?'—':a.avg.toFixed(1)+' d'}</span></div>`;}).join('');
+  return `<div class="barrow"><span class="bl">${CATS[k].label}</span><div class="track">${a.avg!==null?`<div style="width:${a.avg/maxA*100}%;background:${CAT_COLORS[k]}" ${tipAttrs(CATS[k].label+' — Avg resolution: '+a.avg.toFixed(1)+' days ('+a.n+' resolved)')}></div>`:''}</div><span class="bv">${a.avg===null?'No resolved case':a.avg.toFixed(1)+' d ('+a.n+')'}</span></div>`;}).join('');
  /* store-wise pending */
  const topStores=s.stores.slice(0,8),maxS=Math.max(1,...topStores.map(x=>x.n));
  const storeRows=topStores.length?topStores.map(x=>`<div class="barrow"><span class="bl storeName" title="${esc(x.name)}">${esc(x.name)}</span><div class="track"><div style="width:${x.n/maxS*100}%;background:#33475B" ${tipAttrs(x.name+' — Pending: '+x.n+' case'+(x.n===1?'':'s'))}></div></div><span class="bv">${x.n}</span></div>`).join('')
@@ -755,7 +754,7 @@ function dashboard(){const act=activeEntries(),s=dashStats(act,new Date(),dashWe
    <div class="barrows">${catRows}</div>
    ${weak?`<div class="insight"><b>${CATS[weak.k].label}</b> has the weakest closure ratio at ${Math.round(weak.ratio*100)}% resolved (${weak.p} still pending).</div>`:''}
   </div>
-  <div class="panel span6"><h3>Avg Resolution Time by Category</h3><p class="sub">Entry to resolved, in days. Based on resolved cases with a resolution date.</p>
+  <div class="panel span6"><h3>Avg Resolution Time by Category</h3><p class="sub">Entry to resolved, in days. Only resolved cases count — pending cases are not included. Number in brackets is the resolved-case count.</p>
    <div class="barrows">${avgRows}</div>
   </div>
   <div class="panel span6"><h3>Store-wise Pending</h3><p class="sub">Top stores by open cases, all categories.</p>
