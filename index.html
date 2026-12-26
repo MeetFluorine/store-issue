@@ -56,6 +56,15 @@ label{font-size:13px;font-weight:500;display:block;margin:12px 0 5px;color:var(-
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
 .mut{color:var(--mut)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.hidden{display:none!important}
 .warn{background:var(--warn-bg);border:1px solid var(--warn-line);padding:12px 14px;border-radius:12px;margin-bottom:16px;color:var(--warn-text)}
+#toastWrap{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:min(420px,calc(100vw - 36px))}
+.toast{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #DC2626;color:#7F1D1D;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.18);animation:toastIn .25s ease}
+html[data-theme="dark"] .toast{background:#3D1D24;border-color:#7F2D3A;border-left-color:#F87171;color:#FECACA}
+.toast h4{margin:0 28px 8px 0;font-size:15px;font-weight:700}
+.toast ul{margin:0;padding-left:18px}.toast li{margin:4px 0;line-height:1.45}
+.toast .toastClose{position:absolute;top:8px;right:8px;border:0;background:transparent;color:inherit;font-size:18px;line-height:1;padding:4px 8px;cursor:pointer}
+.toast{position:relative}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
 /* KPI */
 .kpigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .kpicard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;align-items:center;gap:16px}
@@ -269,9 +278,21 @@ function moList(v){return [...new Set(String(v||'').split(/[,\s;]+/).map(x=>x.tr
 function parseSNMO(t){const serials=[],sn_mo={};String(t||'').split(/\n+/).forEach(line=>{line=line.trim();if(!line)return;const parts=line.split(/[,\t;]+/).map(x=>x.trim()).filter(Boolean);
  if(parts.length>=2){const sn=parts[0],mo=parts[1];if(/^(sn|serial( number|_number)?)$/i.test(sn))return;if(!serials.includes(sn))serials.push(sn);sn_mo[sn]=mo;}
  else{parseSN(line).forEach(sn=>{if(!serials.includes(sn))serials.push(sn)});}});return{serials,sn_mo};}
+function showToast(title,items){
+ let wrap=document.getElementById('toastWrap');
+ if(!wrap){wrap=document.createElement('div');wrap.id='toastWrap';document.body.appendChild(wrap);}
+ const t=document.createElement('div');t.className='toast';t.setAttribute('role','alert');
+ const h=document.createElement('h4');h.textContent=title;t.appendChild(h);
+ const ul=document.createElement('ul');
+ (Array.isArray(items)?items:[items]).forEach(m=>{const li=document.createElement('li');li.textContent=m;ul.appendChild(li);});
+ t.appendChild(ul);
+ const x=document.createElement('button');x.className='toastClose';x.type='button';x.textContent='\u00d7';x.setAttribute('aria-label','Close');
+ const close=()=>{t.remove();};
+ x.onclick=close;t.appendChild(x);wrap.appendChild(t);
+ setTimeout(close,8000);
+}
 function validateS2W(fields,serials,sn_mo){
  const errors=[];
- if(!String(fields.dispatch_subject||'').trim())errors.push('Dispatch Mail Subject is required.');
  const mos=moList(fields.mo_number);
  if(!mos.length)errors.push('MO Number is required.');
  mos.forEach(mo=>{
@@ -353,31 +374,31 @@ async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.ta
  fields.remarks=(fd.get('remarks')||'').trim();fields.entered_by=(fd.get('entered_by')||'').trim();
  fields.next_action=(fd.get('next_action')||'').trim();delete fields.owner;delete fields.priority;
  const status=fd.get('status'),store=fd.get('store_name');
- if(!store)return alert('Select store name.');
- if(!fields.entered_by)return alert('Entered By name is required.');
+ if(!store){showToast('Entry not saved. Please correct:',['Select store name.']);return;}
+ if(!fields.entered_by){showToast('Entry not saved. Please correct:',['Entered By name is required.']);return;}
  // Validation: driver mobile digits only, exactly 10. Vehicle proper format. MO / i360: no digit-count or prefix check.
  const drv=fields.driver_number||fields.driver_mobile||'';
- if(cat!=='s2w'&&drv&&!/^\d{10}$/.test(drv))return alert('Driver number must be exactly 10 digits, numbers only.');
+ if(cat!=='s2w'&&drv&&!/^\d{10}$/.test(drv)){showToast('Entry not saved. Please correct:',['Driver number must be exactly 10 digits, numbers only.']);return;}
  const veh=(fields.vehicle_no||fields.vehicle||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(fields.vehicle_no!==undefined)fields.vehicle_no=veh;if(fields.vehicle!==undefined)fields.vehicle=veh;
- if(cat!=='s2w'&&veh&&!/^([A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}|\d{2}BH\d{4}[A-Z]{1,2})$/.test(veh))return alert('Vehicle number format is not correct. Example: RJ14AB1234');
+ if(cat!=='s2w'&&veh&&!/^([A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}|\d{2}BH\d{4}[A-Z]{1,2})$/.test(veh)){showToast('Entry not saved. Please correct:',['Vehicle number format is not correct. Example: RJ14AB1234']);return;}
  ['qty','mo_qty','received_qty'].forEach(k=>{if(fields[k]!==undefined&&fields[k]!==''&&(+fields[k]<0||isNaN(+fields[k])))fields[k]='';});
  if(cat==='short'&&+fields.received_qty>+fields.mo_qty&&fields.mo_qty!==''&&!confirm('Received Qty is more than MO Qty. Save anyway?'))return;
  const today=new Date().toISOString().slice(0,10);
- for(const k of ['receiving_date','dispatch_date','order_date'])if(fields[k]&&fields[k]>today)return alert('Date cannot be in future.');
- if(['Resolved','Delivered','Inward Done'].includes(status)&&!fields.remarks&&!(fd.get('new_comment')||'').trim())return alert('Resolution remark is mandatory when status is Resolved / Done.');
+ for(const k of ['receiving_date','dispatch_date','order_date'])if(fields[k]&&fields[k]>today){showToast('Entry not saved. Please correct:',['Date cannot be in future.']);return;}
+ if(['Resolved','Delivered','Inward Done'].includes(status)&&!fields.remarks&&!(fd.get('new_comment')||'').trim()){showToast('Entry not saved. Please correct:',['Resolution remark is mandatory when status is Resolved / Done.']);return;}
  if(cat==='outward'){fields.item_type=fd.get('item_type')||'Non-Serialized';}
  const parsed=cat==='s2w'?parseSNMO(fd.get('serials')):{serials:parseSN(fd.get('serials')),sn_mo:{}};
  const serials=(cat==='outward'&&fields.item_type!=='Serialized')?[]:parsed.serials,sn_mo=parsed.sn_mo,physical=parseSN(fd.get('physical_serials'));
- if(cat==='outward'&&fields.item_type==='Serialized'&&!serials.length)return alert('Serialized item selected — add SN manually or attach Excel sheet.');
+ if(cat==='outward'&&fields.item_type==='Serialized'&&!serials.length){showToast('Entry not saved. Please correct:',['Serialized item selected — add SN manually or attach Excel sheet.']);return;}
  const old=editing?entries.find(x=>x.id===editing):null;
  // S2W strict validation. Editing an existing entry to Cancelled / Inward Done
  // (incl. keeping only cancelled MO subset) skips it so old entries never get stuck.
  if(cat==='s2w'&&!(old&&['Cancelled','Inward Done'].includes(status))){
   const s2wErrors=validateS2W(fields,serials,sn_mo);
-  if(s2wErrors.length)return alert('Entry not saved. Please correct:\n\n• '+s2wErrors.join('\n• '));}
- if(c.sn==='single'&&cat!=='s2w'&&!serials.length)return alert('SN is required. Add manually or attach Excel sheet.');
- if(c.sn==='physical'&&!physical.length)return alert('Physical SN is required.');
+  if(s2wErrors.length){showToast('Entry not saved. Please correct:',s2wErrors);return;}}
+ if(c.sn==='single'&&cat!=='s2w'&&!serials.length){showToast('Entry not saved. Please correct:',['SN is required. Add manually or attach Excel sheet.']);return;}
+ if(c.sn==='physical'&&!physical.length){showToast('Entry not saved. Please correct:',['Physical SN is required.']);return;}
  if(cat==='s2w'&&!old){const mos=moList(fields.mo_number);Object.values(sn_mo).forEach(mo=>{if(mo&&!mos.includes(String(mo)))mos.push(String(mo))});if(mos.length)fields.mo_number=mos.join(', ');}
  if(cat==='it'&&fields.issue_type!=='Other')fields.other_issue_type='';
  // Duplicate warning (same category + store + MO, or same SN elsewhere)
@@ -471,14 +492,13 @@ function downloadSN(id){download('SN_'+id+'.csv',csv(snRows(entries.filter(e=>e.
 function downloadAllEntriesSN(){download('All_SN.csv',csv(snRows(activeEntries())))}
 function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(activeEntries().filter(e=>e.category===cat))))}
 
-const DQ_TYPES={'missing-subject':'Missing Dispatch Subject','invalid-mo':'Invalid MO','driver':'Driver Problem','vehicle':'Vehicle Problem','qty-mismatch':'Qty / SN Mismatch','unmapped-sn':'SN Without MO Mapping','garbage-sn':'Wrong Serial Number','missing-sn':'Missing Serial Numbers','missing-entered-by':'Missing Entered By'};
+const DQ_TYPES={'invalid-mo':'Invalid MO','driver':'Driver Problem','vehicle':'Vehicle Problem','qty-mismatch':'Qty / SN Mismatch','unmapped-sn':'SN Without MO Mapping','garbage-sn':'Wrong Serial Number','missing-sn':'Missing Serial Numbers','missing-entered-by':'Missing Entered By'};
 function entryProblems(e){const f=e.fields||{},out=[],add=(t,m)=>out.push({type:t,msg:m});
  if(!String(f.entered_by||'').trim())add('missing-entered-by','Entered By name is missing.');
  const allSN=[...(e.serials||[]),...(e.physical_serials||[])];
  const garbage=allSN.filter(sn=>!/^[A-Za-z0-9-]{6,}$/.test(sn)||!/\d/.test(sn));
  if(garbage.length)add('garbage-sn',garbage.length+' wrong serial number(s), example: "'+garbage[0]+'".');
  if(e.category==='s2w'){
-  if(!String(f.dispatch_subject||'').trim())add('missing-subject','Dispatch Mail Subject is missing.');
   const mos=moList(f.mo_number);
   if(!mos.length)add('invalid-mo','MO Number is missing.');
   mos.forEach(mo=>{if(!/^\d+$/.test(mo))add('invalid-mo','MO "'+mo+'" is not numbers only.');
