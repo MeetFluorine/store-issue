@@ -74,6 +74,13 @@ body.modalopen{overflow:hidden}
 .modalHead h3{margin:0;font-size:19px;font-weight:700}.modalHead .mut{font-size:13px;margin-top:2px}
 .modalClose{border:0;background:transparent;font-size:24px;line-height:1;padding:6px 10px;color:var(--mut)}
 .modalBody{overflow-y:auto;padding:6px 22px 22px;-webkit-overflow-scrolling:touch}
+.cancelledBox{margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:12px;padding:12px 14px}
+[data-theme="dark"] .cancelledBox{background:#2a1518;border-color:#5b232b}
+.cancelledBox h4{margin:0 0 6px;color:var(--danger);font-size:14px}
+.cancelMoList{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.cancelMoList label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;font-size:15px}
+.cancelMoList input{width:18px;height:18px;flex:0 0 auto}
+.cancelMoList .cnt{margin-left:auto;color:var(--mut);font-size:13px}
 @media(max-width:820px){.modalBackdrop{padding:0;align-items:stretch}.modalCard{width:100%;max-height:none;height:100dvh;border-radius:0;border:0}.modalBody{padding:6px 16px 20px}.modalHead{padding:14px 16px}}
 
 /* KPI */
@@ -170,7 +177,7 @@ const CATS={
  notdelivery:{label:'Not Delivery',statuses:['Not Delivered','Delivered'],fields:[['mo_number','MO Number','text'],['order_date','Order Date','date'],['item_code','Item Code','text'],['qty','Qty','number']]},
  it:{label:'IT Issue',statuses:['Pending','Resolved'],sn:'single',fields:[['issue_type','Issue Type','select',['Consumed but showing inventory','Dummy SN','Inventory not found','Lot ID issue','Other']],['other_issue_type','Other Issue Type','text']]}
 };
-const DESC={outward:'Outward pending entries. Entry: store name, date of receiving, transport detail, MO, item code and SN. Add SN manually or attach an Excel sheet.',s2w:'Store-to-warehouse dispatched MOs. Entry: store name, dispatch mail subject, MO(s), qty, vehicle no, driver name/number and dispatch status. Upload SN sheet with Serial Number + MO Number columns — on edit, keeping only cancelled MO(s) in the MO field shows/downloads only their SN.',mismatch:'Mismatched deliveries. Entry: store name, i360 number, MO and physical SN with current status.',short:'Short deliveries. Entry: store name, driver, vehicle, mobile, receiving date, MO qty, received qty and item code.',notdelivery:'Not delivered orders. Entry: store name, MO, order date, item code, qty and aging.',it:'IT issues. Entry: store name, issue type and SN (manual add or Excel attach, Download SN on every entry) with status.'};
+const DESC={outward:'Outward pending entries. Entry: store name, date of receiving, transport detail, MO, item code and SN. Add SN manually or attach an Excel sheet.',s2w:'Store-to-warehouse dispatched MOs. Entry: store name, dispatch mail subject, MO(s), qty, vehicle no, driver name/number and dispatch status. Upload SN sheet with Serial Number + MO Number columns — to mark cancellation, select Cancelled status and tick which MO(s) are cancelled; no manual MO/SN editing needed.',mismatch:'Mismatched deliveries. Entry: store name, i360 number, MO and physical SN with current status.',short:'Short deliveries. Entry: store name, driver, vehicle, mobile, receiving date, MO qty, received qty and item code.',notdelivery:'Not delivered orders. Entry: store name, MO, order date, item code, qty and aging.',it:'IT issues. Entry: store name, issue type and SN (manual add or Excel attach, Download SN on every entry) with status.'};
 const STORES=['BAZ_Baran_TH','BER_Beawar_TH','BHTK_Tonk_TH','BTE_DS_Bharatpur','DHO_Dholpur','Jai_DS_KarniVihar','Jai_DS_Muralipura','Jai_DS_ShastriNagar','JDP_DS_MahaveerNagar','JLWC_Jhalawar_TH','KOT_DS_Kota','KSG_Kishangarh_TH','NGO_Nagaur','PTRD_DS_Bhiwadi','UDR_DS_KhedaCircle'];
 const STORE_ALIAS={'SFX_JAIPUR_SHASTRINAGAR':'Jai_DS_ShastriNagar','Jai_DS_Karnivihar':'Jai_DS_KarniVihar','Jai_DS_Murlipura':'Jai_DS_Muralipura','JDP_DS_MahaveerNagar Jodhpur':'JDP_DS_MahaveerNagar','PTRD_DS_BHIWADI':'PTRD_DS_Bhiwadi','UDR_DS_KHEDACIRCLE':'UDR_DS_KhedaCircle'};
 const SLA_DAYS={outward:2,s2w:3,mismatch:7,short:3,notdelivery:4,it:3};
@@ -334,6 +341,28 @@ function validateS2W(fields,serials,sn_mo){
  return errors;}
 function visibleSerials(e){const all=e.serials||[];if(e.category!=='s2w')return all;const mos=moList(e.fields?.mo_number);const map=e.sn_mo||{};
  if(!mos.length||!Object.keys(map).length)return all;return all.filter(sn=>mos.includes(String(map[sn]||'')));}
+function cancelledMos(e){const v=e?.fields?.cancelled_mos;return Array.isArray(v)?[...new Set(v.map(x=>String(x).trim()).filter(Boolean))]:moList(v)}
+function moSnCounts(serials,sn_mo,mos){const counts={};mos.forEach(mo=>counts[mo]=0);
+ (serials||[]).forEach(sn=>{const mo=String((sn_mo||{})[sn]||(mos.length===1?mos[0]:''));if(mo in counts)counts[mo]++;});return counts;}
+function cancelledSerials(e){const cm=cancelledMos(e);if(!cm.length)return[];const mos=moList(e.fields?.mo_number),map=e.sn_mo||{};
+ return (e.serials||[]).filter(sn=>cm.includes(String(map[sn]||(mos.length===1?mos[0]:''))));}
+function openCancelledModal(mos,counts,preselected,onConfirm,onCancel){
+ document.getElementById('cancelModal')?.remove();
+ const bd=document.createElement('div');bd.id='cancelModal';bd.className='modalBackdrop';bd.style.zIndex='9500';
+ bd.innerHTML=`<div class="modalCard" role="dialog" aria-modal="true" aria-label="Select cancelled MO" style="width:min(520px,100%)">
+ <div class="modalHead"><div><h3>Please select which MO is cancelled</h3><div class="mut">Tick the cancelled MO(s). Serial numbers will be taken automatically.</div></div>
+ <button type="button" class="modalClose" aria-label="Close">&times;</button></div>
+ <div class="modalBody"><div class="cancelMoList">${mos.map(mo=>`<label><input type="checkbox" value="${esc(mo)}" ${preselected.includes(mo)?'checked':''}><span>MO ${esc(mo)}</span><span class="cnt">${counts[mo]||0} SN</span></label>`).join('')}</div>
+ <p class="mut" id="cancelErr" style="color:var(--danger);display:none">Please select at least one cancelled MO.</p>
+ <div class="row" style="margin-top:14px"><button type="button" class="primary" id="cancelConfirm">Confirm Cancelled MO</button><button type="button" id="cancelClose">Cancel</button></div></div></div>`;
+ document.body.appendChild(bd);document.body.classList.add('modalopen');
+ const close=()=>{bd.remove();if(!document.getElementById('editModal'))document.body.classList.remove('modalopen');};
+ const cancel=()=>{close();if(onCancel)onCancel();};
+ bd.querySelector('.modalClose').onclick=cancel;bd.querySelector('#cancelClose').onclick=cancel;
+ bd.addEventListener('mousedown',ev=>{if(ev.target===bd)cancel();});
+ bd.querySelector('#cancelConfirm').onclick=()=>{const sel=[...bd.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+  if(!sel.length){bd.querySelector('#cancelErr').style.display='';return;}close();onConfirm(sel);};
+ bd.querySelector('input[type=checkbox]')?.focus({preventScroll:true});}
 function entrySNCount(e){return visibleSerials(e).length+(e.physical_serials||[]).length}
 function downloadSNFormat(){download('S2W_SN_Upload_Format.csv',csv([['Serial Number','MO Number'],['EXAMPLE_SN_001','51573307'],['EXAMPLE_SN_002','51573307']]));}
 function toggleOtherIssue(sel){const wrap=document.getElementById('wrap-other_issue_type');if(wrap)wrap.style.display=(sel&&sel.value==='Other')?'':'none';}
@@ -381,11 +410,11 @@ async function readAttachments(fileList,existing){const out=[...(existing||[])];
   const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});
   out.push({name:file.name,type:file.type,data});}
  return out;}
-async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.target);const c=CATS[cat];const fields={};
+async function saveEntry(ev,cat,cancelledSel){ev.preventDefault();const fd=new FormData(ev.target);const c=CATS[cat];const fields={};
  c.fields.forEach(f=>fields[f[0]]=typeof fd.get(f[0])==='string'?fd.get(f[0]).trim():fd.get(f[0]));
  fields.remarks=(fd.get('remarks')||'').trim();fields.entered_by=(fd.get('entered_by')||'').trim();
  fields.next_action=(fd.get('next_action')||'').trim();delete fields.owner;delete fields.priority;
- const status=fd.get('status'),store=fd.get('store_name');
+ let status=fd.get('status');const store=fd.get('store_name');
  if(!store){showToast('Entry not saved. Please correct:',['Select store name.']);return;}
  if(!fields.entered_by){showToast('Entry not saved. Please correct:',['Entered By name is required.']);return;}
  // Validation: driver mobile digits only, exactly 10. Vehicle proper format. MO / i360: no digit-count or prefix check.
@@ -404,9 +433,20 @@ async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.ta
  const serials=(cat==='outward'&&fields.item_type!=='Serialized')?[]:parsed.serials,sn_mo=parsed.sn_mo,physical=parseSN(fd.get('physical_serials'));
  if(cat==='outward'&&fields.item_type==='Serialized'&&!serials.length){showToast('Entry not saved. Please correct:',['Serialized item selected — add SN manually or attach Excel sheet.']);return;}
  const old=editing?entries.find(x=>x.id===editing):null;
+ if(cat==='s2w'&&status==='Cancelled'&&cancelledSel===undefined&&old?.status!=='Cancelled'){
+  const mos=moList(fields.mo_number);
+  if(!mos.length){showToast('Entry not saved. Please correct:',['MO Number is required before marking Cancelled.']);return;}
+  openCancelledModal(mos,moSnCounts(serials,sn_mo,mos),cancelledMos(old||{fields:{}}),
+   sel=>saveEntry(ev,cat,sel),()=>{});
+  return;}
+ if(cat==='s2w'){
+  fields.cancelled_mos=cancelledSel!==undefined?cancelledSel:cancelledMos(old||{fields:{}});
+  if(status==='Cancelled'&&fields.cancelled_mos.length&&fields.cancelled_mos.length<moList(fields.mo_number).length)
+   status=(old&&old.status!=='Cancelled')?old.status:'Inward Pending';
+ }
  // S2W strict validation. Editing an existing entry to Cancelled / Inward Done
  // (incl. keeping only cancelled MO subset) skips it so old entries never get stuck.
- if(cat==='s2w'&&!(old&&['Cancelled','Inward Done'].includes(status))){
+ if(cat==='s2w'&&cancelledSel===undefined&&!(old&&['Cancelled','Inward Done'].includes(status))){
   const s2wErrors=validateS2W(fields,serials,sn_mo);
   if(s2wErrors.length){showToast('Entry not saved. Please correct:',s2wErrors);return;}}
  if(c.sn==='single'&&cat!=='s2w'&&!serials.length){showToast('Entry not saved. Please correct:',['SN is required. Add manually or attach Excel sheet.']);return;}
@@ -427,8 +467,12 @@ async function saveEntry(ev,cat){ev.preventDefault();const fd=new FormData(ev.ta
  if(nc)comments.push({text:nc,by:fields.entered_by,at:now});
  const history=[...(old?.history||[]),{action:old?'Edited':'Created',by:fields.entered_by,at:now}];
  if(old&&old.status!==status)history.push({action:'Status: '+old.status+' → '+status,by:fields.entered_by,at:now});
+ if(cat==='s2w'&&cancelledSel!==undefined&&cancelledSel.length){
+  const cmSn=serials.filter(sn=>cancelledSel.includes(String(sn_mo[sn]||(moList(fields.mo_number).length===1?moList(fields.mo_number)[0]:'')))).length;
+  comments.push({text:'Cancelled MO: '+cancelledSel.join(', ')+' ('+cmSn+' serial numbers).',by:fields.entered_by,at:now});
+  history.push({action:'Cancelled MO selected: '+cancelledSel.join(', '),by:fields.entered_by,at:now});}
  const e={id:old?.id||uid(),category:cat,store_name:store,status,fields,serials,system_serials:old?.system_serials||[],physical_serials:physical,sn_mo,comments,attachments,history,deleted_at:null,deleted_by:'',resolved_at:['Resolved','Delivered','Inward Done'].includes(status)?(old?.resolved_at||now):null,created_at:old?.created_at||now};
- if(cat==='s2w')fields.qty=visibleSerials(e).length;
+ if(cat==='s2w')fields.qty=cancelledMos(e).length?(e.serials||[]).length:visibleSerials(e).length;
  try{await persist(e);try{localStorage.setItem('issueTrackerEnteredBy',fields.entered_by)}catch(err){}
   if(old)entries=entries.map(x=>x.id===e.id?e:x);else entries.unshift(e);if(!sb)saveLocal();const wasModal=!!document.getElementById('editModal');const y=wasModal?modalScrollY:window.scrollY;editing=null;showForm=false;removeEditModal();render();window.scrollTo(0,y);showToast(old?'Entry updated':'Entry added',[e.store_name+' · '+CATS[cat].label+' · '+status],'success');}catch(err){alert(err.message)}}
 function statusClass(e){if(isResolved(e))return'done';if(e.status==='Cancelled')return'cancel';return'pend'}
@@ -451,7 +495,11 @@ function entryCard(e,fromDash=false){const c=CATS[e.category];const snCount=entr
  <select onchange="changeStatus('${e.id}',this.value)">${c.statuses.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select>
  <button onclick="toggleJourney('${e.id}')">${expandedJourney.has(e.id)?'▾':'▸'} Comments (${(e.comments||[]).length})</button>
  <button onclick="editEntry('${e.id}')">${ICON.edit} Edit</button><button class="danger" onclick="deleteEntry('${e.id}')">${ICON.trash} Delete</button></div></div>
- ${fields?`<div class="fields">${fields}</div>`:''}${attachHtml}${commentsHtml}</div>`;}
+ ${fields?`<div class="fields">${fields}</div>`:''}${cancelledHtml(e)}${attachHtml}${commentsHtml}</div>`;}
+function cancelledHtml(e){if(e.category!=='s2w')return'';const cm=cancelledMos(e);if(!cm.length)return'';
+ const counts=moSnCounts(e.serials||[],e.sn_mo||{},cm),total=cancelledSerials(e).length;
+ return `<div class="cancelledBox"><h4>Cancelled MO</h4><div>${cm.map(mo=>`MO ${esc(mo)} <span class="mut">(${counts[mo]||0} SN)</span>`).join(' · ')}</div>
+ <div class="row" style="margin-top:10px"><button type="button" onclick="downloadCancelledSN('${e.id}')">${ICON.download} Download Cancelled SN (${total})</button></div></div>`;}
 function fmtWhen(at){if(!at)return'';const d=new Date(at);return isNaN(d)?String(at).slice(0,16).replace('T',' '):d.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 function toggleJourney(id){expandedJourney.has(id)?expandedJourney.delete(id):expandedJourney.add(id);render()}
 function toggleCommentForm(id){commentFormOpen.has(id)?commentFormOpen.delete(id):commentFormOpen.add(id);expandedJourney.add(id);render();const el=document.getElementById('cby-'+id);if(el&&!el.value)el.focus();const ta=document.getElementById('ctext-'+id);if(ta&&el&&el.value)ta.focus();}
@@ -490,9 +538,24 @@ function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;editing=i
  const form=bd.querySelector('#entryForm');form.onsubmit=ev=>saveEntry(ev,e.category);
  const sel=bd.querySelector('[name="issue_type"]');if(sel)toggleOtherIssue(sel);
  bd.querySelector('.modalClose').focus({preventScroll:true});}
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('editModal'))closeEditModal();});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;const cm=document.getElementById('cancelModal');if(cm){cm.querySelector('#cancelClose')?.click();return;}if(document.getElementById('editModal'))closeEditModal();});
 async function changeStatus(id,status){const e=entries.find(x=>x.id===id);if(!e||e.status===status)return;
  const by=enteredByName()||prompt('Your name (for history):')||'';
+ if(e.category==='s2w'&&status==='Cancelled'){
+  const mos=moList(e.fields?.mo_number);
+  if(!mos.length){render();showToast('Status not changed:',['MO Number is missing in this entry.']);return;}
+  openCancelledModal(mos,moSnCounts(e.serials||[],e.sn_mo||{},mos),cancelledMos(e),async sel=>{
+   const prev=e.status,now=new Date().toISOString();
+   e.fields={...(e.fields||{}),cancelled_mos:sel};
+   e.status=sel.length>=mos.length?'Cancelled':(prev==='Cancelled'?'Inward Pending':prev);
+   const n=cancelledSerials(e).length;
+   e.comments=[...(e.comments||[]),{text:'Cancelled MO: '+sel.join(', ')+' ('+n+' serial numbers).',by,at:now}];
+   e.history=[...(e.history||[]),{action:'Cancelled MO selected: '+sel.join(', ')+(e.status!==prev?' · Status: '+prev+' → '+e.status:' · Status remains '+e.status),by,at:now}];
+   e.resolved_at=null;
+   try{await persist(e);if(!sb)saveLocal();render();showToast('Cancelled MO saved',[e.store_name+' · MO '+sel.join(', ')+' · '+n+' SN'],'success');}
+   catch(err){alert(err.message);load()}
+  },()=>render());
+  return;}
  if(['Resolved','Delivered','Inward Done'].includes(status)){const remark=prompt('Resolution remark is mandatory:');if(!remark||!remark.trim()){render();return alert('Status not changed — resolution remark is mandatory.');}
   e.fields={...(e.fields||{}),remarks:remark.trim()};e.comments=[...(e.comments||[]),{text:'Resolved: '+remark.trim(),by,at:new Date().toISOString()}];e.resolved_at=new Date().toISOString();}
  else e.resolved_at=null;
@@ -508,14 +571,20 @@ async function restoreEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;
  try{await persist(e);if(!sb)saveLocal();render()}catch(err){alert(err.message);load()}}
 function download(name,content,type='text/csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function csv(rows){return rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')}
-function snRows(list){const rows=[['Store Name','Category','MO Number','Status','Serial Number','Physical Serial Number']];
- list.forEach(e=>{const vis=visibleSerials(e);vis.forEach(sn=>rows.push([e.store_name,CATS[e.category].label,(e.sn_mo&&e.sn_mo[sn])||e.fields?.mo_number||'',e.status,sn,'']));
-  (e.physical_serials||[]).forEach(sn=>rows.push([e.store_name,CATS[e.category].label,e.fields?.mo_number||'',e.status,'',sn]));});return rows;}
+function snRows(list){const rows=[['Store Name','Category','MO Number','Status','MO Status','Serial Number','Physical Serial Number']];
+ list.forEach(e=>{const vis=visibleSerials(e),cm=cancelledMos(e),mos=moList(e.fields?.mo_number);
+  vis.forEach(sn=>{const mo=String((e.sn_mo&&e.sn_mo[sn])||(mos.length===1?mos[0]:e.fields?.mo_number||''));
+   rows.push([e.store_name,CATS[e.category].label,mo,e.status,cm.includes(mo)?'Cancelled':'',sn,'']);});
+  (e.physical_serials||[]).forEach(sn=>rows.push([e.store_name,CATS[e.category].label,e.fields?.mo_number||'',e.status,'','',sn]));});return rows;}
 function downloadSN(id){download('SN_'+id+'.csv',csv(snRows(entries.filter(e=>e.id===id))))}
+function downloadCancelledSN(id){const e=entries.find(x=>x.id===id);if(!e)return;const mos=moList(e.fields?.mo_number);
+ const rows=[['Store Name','Cancelled MO','Serial Number','Status']];
+ cancelledSerials(e).forEach(sn=>rows.push([e.store_name,(e.sn_mo&&e.sn_mo[sn])||(mos.length===1?mos[0]:''),sn,'Cancelled']));
+ download('Cancelled_SN_'+e.store_name+'.csv',csv(rows));}
 function downloadAllEntriesSN(){download('All_SN.csv',csv(snRows(activeEntries())))}
 function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(activeEntries().filter(e=>e.category===cat))))}
 
-const DQ_TYPES={'invalid-mo':'Invalid MO','driver':'Driver Problem','vehicle':'Vehicle Problem','qty-mismatch':'Qty / SN Mismatch','unmapped-sn':'SN Without MO Mapping','garbage-sn':'Wrong Serial Number','missing-sn':'Missing Serial Numbers','missing-entered-by':'Missing Entered By'};
+const DQ_TYPES={'invalid-mo':'Invalid MO','driver':'Driver Problem','vehicle':'Vehicle Problem','qty-mismatch':'Qty / SN Mismatch','unmapped-sn':'SN Without MO Mapping','garbage-sn':'Wrong Serial Number','missing-sn':'Missing Serial Numbers','missing-entered-by':'Missing Entered By','cancelled-mo':'Cancelled MO Problem'};
 function entryProblems(e){const f=e.fields||{},out=[],add=(t,m)=>out.push({type:t,msg:m});
  if(!String(f.entered_by||'').trim())add('missing-entered-by','Entered By name is missing.');
  const allSN=[...(e.serials||[]),...(e.physical_serials||[])];
@@ -539,7 +608,10 @@ function entryProblems(e){const f=e.fields||{},out=[],add=(t,m)=>out.push({type:
    if(unmapped.length)add('unmapped-sn',unmapped.length+' serial number(s) have no MO mapping.');
    const wrong=serials.filter(sn=>map[sn]&&!mos.includes(String(map[sn])));
    if(wrong.length)add('unmapped-sn',wrong.length+' serial number(s) mapped to an MO not in the MO field (example: '+wrong[0]+' → '+map[wrong[0]]+').');}
-  const qty=Number(f.qty),expected=e.status==='Cancelled'?visibleSerials(e).length:serials.length;
+  const cm=cancelledMos(e);
+  cm.forEach(mo=>{if(!mos.includes(mo))add('cancelled-mo','Cancelled MO "'+mo+'" is not in the MO field.');});
+  if(cm.length&&cm.length>=mos.length&&mos.length&&e.status!=='Cancelled')add('cancelled-mo','All MOs are cancelled but status is "'+e.status+'", not Cancelled.');
+  const qty=Number(f.qty),expected=cm.length?serials.length:(e.status==='Cancelled'?visibleSerials(e).length:serials.length);
   if(f.qty===''||f.qty===undefined||isNaN(qty)||qty<=0)add('qty-mismatch','Qty is missing or not correct.');
   else if(serials.length&&qty!==expected)add('qty-mismatch','Qty ('+qty+') does not match serial count ('+expected+').');
  }
@@ -599,8 +671,8 @@ function report(){const stores=[...new Set([...STORES,...activeEntries().map(e=>
 function reportEntries(){const store=$('#rStore').value,type=$('#rType').value,status=$('#rStatus').value,from=$('#rFrom').value,to=$('#rTo').value;
  return activeEntries().filter(e=>(!store||e.store_name===store)&&(type==='all'||type==='sn'||e.category===type)&&(status==='All'||e.status===status)&&(!from||(e.created_at||'').slice(0,10)>=from)&&(!to||(e.created_at||'').slice(0,10)<=to));}
 function previewReport(){const a=reportEntries();$('#rPreview').textContent=`Preview: ${a.length} entries · ${snRows(a).length-1} SN`;}
-function entryRows(list,includeSN){const rows=[['Store Name','Category','Status','Entered By','Age (days)','Due Date','Overdue','MO Number','Item Code','Next Action','Remarks','Details','Serial Numbers']];
- list.forEach(e=>rows.push([e.store_name,CATS[e.category].label,e.status,e.fields?.entered_by||'',ageDays(e)??'',dueDate(e)?fmtDate(dueDate(e)):'',isOverdue(e)?'Yes':'No',e.fields?.mo_number||'',e.fields?.item_code||'',e.fields?.next_action||'',e.fields?.remarks||'',Object.entries(e.fields||{}).filter(([k])=>k!=='owner'&&k!=='priority'&&k!=='issue_id').map(([k,v])=>k+': '+v).join(' | '),includeSN?[...visibleSerials(e),...(e.physical_serials||[])].join(' '):'']));return rows;}
+function entryRows(list,includeSN){const rows=[['Store Name','Category','Status','Entered By','Age (days)','Due Date','Overdue','MO Number','Cancelled MO','Cancelled SN Count','Item Code','Next Action','Remarks','Details','Serial Numbers']];
+ list.forEach(e=>rows.push([e.store_name,CATS[e.category].label,e.status,e.fields?.entered_by||'',ageDays(e)??'',dueDate(e)?fmtDate(dueDate(e)):'',isOverdue(e)?'Yes':'No',e.fields?.mo_number||'',cancelledMos(e).join(', '),cancelledMos(e).length?cancelledSerials(e).length:'',e.fields?.item_code||'',e.fields?.next_action||'',e.fields?.remarks||'',Object.entries(e.fields||{}).filter(([k])=>!['owner','priority','issue_id','cancelled_mos'].includes(k)).map(([k,v])=>k+': '+v).join(' | '),includeSN?[...visibleSerials(e),...(e.physical_serials||[])].join(' '):'']));return rows;}
 function generateReport(){const a=reportEntries(),fmt=$('#rFmt').value,inc=$('#rSN').value==='yes',type=$('#rType').value;
  if(fmt==='csv'||!window.XLSX){download('Issue_Tracker_Report.csv',csv(type==='sn'?snRows(a):entryRows(a,inc)));return;}
  const wb=XLSX.utils.book_new();
