@@ -189,7 +189,7 @@ html[data-theme="dark"] .agebadge.old{background:#4A3410;color:#F5C86B}
 </div>
 </div>
 <script defer src="config.js"></script>
-<script defer>
+<script>
 const CATS={
  outward:{label:'Outward Pending',statuses:['Pending','Resolved'],sn:'optional',fields:[['receiving_date','Date of Receiving','date'],['transport_detail','Transport Detail','text'],['mo_number','MO Number','text'],['item_code','Item Code','text']]},
  s2w:{label:'S2W Dispatched MO',statuses:['Dispatched','Inward Pending','Cancelled','Inward Done'],sn:'single',fields:[['dispatch_subject','Dispatch Mail Subject','text'],['dispatch_date','Dispatch Date','date'],['mo_number','MO Number(s) (comma separated)','text'],['qty','Qty','number'],['vehicle_no','Vehicle No','text'],['driver_name','Driver Name','text'],['driver_number','Driver Number','tel']]},
@@ -226,8 +226,8 @@ let entries=[],current='dashboard',editing=null,filterStatus='All',search='',sho
 let loading=true,loadError='';
 let dqCat='All',dqStore='All',dqProblem='All';
 const expandedJourney=new Set(),commentFormOpen=new Set();
-const cfg=window.ISSUE_TRACKER_CONFIG||{};
-const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+let cfg={},sb=null;
+function initClient(){cfg=window.ISSUE_TRACKER_CONFIG||{};sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
 function saveLocal(){localStorage.setItem('issueTrackerEntries',JSON.stringify(entries))}
@@ -833,5 +833,9 @@ function applyTheme(t,persist){document.documentElement.dataset.theme=t;const da
 function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true)}
 applyTheme(document.documentElement.dataset.theme||'light',false);
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(!localStorage.getItem('issueTrackerTheme'))applyTheme(e.matches?'dark':'light',false)});}catch(e){}
-renderNav();showSkeleton();load();
+renderNav();showSkeleton();
+/* Deferred external scripts (Supabase CDN, SheetJS, config.js) execute in order
+   before DOMContentLoaded, so init/load must wait for it — inline scripts ignore defer. */
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{initClient();load();});
+else{initClient();load();}
 </script></body></html>
