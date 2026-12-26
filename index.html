@@ -226,8 +226,8 @@ async function persist(e){ if(sb){const row={id:e.id,category:e.category,store_n
 async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
 function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CATS).map(([k,v])=>[k,v.label])];
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${current===k?'active':''}" onclick="go('${k}')"><span class="nic">${ICON[k]}</span>${l}</button>`).join('')
- +`<div class="navsep"></div><button class="${current==='report'?'active':''}" onclick="go('report')"><span class="nic">${ICON.report}</span>Generate Report</button><button class="${current==='dataquality'?'active':''}" onclick="go('dataquality')"><span class="nic">${ICON.dataquality}</span>Data Quality</button>`;}
-function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='';document.body.classList.remove('navopen');renderNav();render()}
+ +`<div class="navsep"></div><button class="${current==='resolved'?'active':''}" onclick="go('resolved')"><span class="nic">${ICON.check}</span>Resolved Cases (${activeEntries().filter(e=>isResolved(e)).length})</button><button class="${current==='report'?'active':''}" onclick="go('report')"><span class="nic">${ICON.report}</span>Generate Report</button><button class="${current==='dataquality'?'active':''}" onclick="go('dataquality')"><span class="nic">${ICON.dataquality}</span>Data Quality</button>`;}
+function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='';resolvedCat='All';document.body.classList.remove('navopen');renderNav();render()}
 function isResolved(e){return ['Resolved','Delivered','Inward Done'].includes(e.status)}
 function activeEntries(){return entries.filter(e=>!e.deleted_at)}
 function isOpen(e){return !isResolved(e)}
@@ -240,7 +240,7 @@ function ageBadge(e){const a=ageDays(e);if(a===null)return'';if(isResolved(e))re
 function enteredByName(){try{return localStorage.getItem('issueTrackerEnteredBy')||''}catch(err){return''}}
 function sortOldest(a){return a.slice().sort((x,y)=>{const ox=isOpen(x)?0:1,oy=isOpen(y)?0:1;if(ox!==oy)return ox-oy;return (ageDays(y)??-1)-(ageDays(x)??-1)})}
 function aging(e){const a=ageDays(e);return a===null?'':a+' days'}
-function render(){ if(current==='dashboard')return dashboard(); if(current==='report')return report(); if(current==='dataquality')return dataQuality(); category(current); }
+function render(){ if(current==='dashboard')return dashboard(); if(current==='resolved')return resolvedCases(); if(current==='report')return report(); if(current==='dataquality')return dataQuality(); category(current); }
 function dashboard(){const act=activeEntries();const p=act.filter(e=>isOpen(e)).length,r=act.filter(e=>isResolved(e)).length;
  const snTotal=act.reduce((n,e)=>n+entrySNCount(e),0);
  const open=act.filter(e=>isOpen(e));const bucket=(lo,hi)=>open.filter(e=>{const a=ageDays(e);return a!==null&&a>=lo&&a<=hi}).length;
@@ -250,7 +250,7 @@ function dashboard(){const act=activeEntries();const p=act.filter(e=>isOpen(e)).
  <div class="kpigrid">
   <div class="kpicard"><span class="kpiicon total">${ICON.layers}</span><div><div class="kpi">${act.length}</div><div class="kpilabel">Total Registered Cases</div></div></div>
   <div class="kpicard"><span class="kpiicon pend">${ICON.clock}</span><div><div class="kpi">${p}</div><div class="kpilabel">Total Pending Cases</div></div></div>
-  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${r}</div><div class="kpilabel">Resolved (incl. Inward Done)</div></div></div></div>
+  <div class="kpicard" onclick="go('resolved')" style="cursor:pointer" title="Open Resolved Cases"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${r}</div><div class="kpilabel">Resolved (incl. Inward Done)</div></div></div></div>
  <h3 class="sec">Aging — Open Issues</h3><div class="agegrid">
   <div class="agecard"><div class="n">${bucket(0,2)}</div><div class="l">0–2 days</div></div>
   <div class="agecard"><div class="n">${bucket(3,7)}</div><div class="l">3–7 days</div></div>
@@ -258,10 +258,10 @@ function dashboard(){const act=activeEntries();const p=act.filter(e=>isOpen(e)).
   <div class="agecard critical"><div class="n">${bucket(15,99999)}</div><div class="l">15+ days</div></div></div>
  <p class="mut" style="margin:8px 2px 0">Overdue (past SLA due date): <b class="${open.some(isOverdue)?'overdue':''}">${open.filter(isOverdue).length}</b> · Oldest open case is shown first in Entries.</p>
  <h3 class="sec">Categories</h3><div class="catgrid">${Object.entries(CATS).map(([k,v])=>{const a=act.filter(e=>e.category===k);return `<div class="catcard" onclick="go('${k}')"><div class="top"><span class="caticon c-${k}">${ICON[k]}</span><h3>${v.label}</h3><span class="arrow">›</span></div><div class="chips"><span class="chip pend">${a.filter(e=>isOpen(e)).length} Pending</span><span class="chip done">${a.filter(e=>isResolved(e)).length} Resolved</span><span class="chip total">${a.length} Total</span></div></div>`}).join('')}</div>
- <div class="sechead"><h3 class="sec">Entries — Oldest First</h3>${snTotal?`<button onclick="downloadAllEntriesSN()">${ICON.download} Download SN (${snTotal})</button>`:''}</div><div id="dashList"></div>
+ <div class="sechead"><h3 class="sec">Open Entries — Oldest First</h3>${snTotal?`<button onclick="downloadAllEntriesSN()">${ICON.download} Download SN (${snTotal})</button>`:''}</div><div id="dashList"></div>
  ${del.length?`<h3 class="sec">Deleted Entries (soft delete — restore anytime)</h3>${del.map(e=>`<div class="entry"><div class="entry-top"><div><div class="store">${esc(e.store_name)}</div><div class="badges"><span class="pill">${CATS[e.category].label}</span><span class="mut">Deleted ${esc((e.deleted_at||'').slice(0,10))}${e.deleted_by?' by '+esc(e.deleted_by):''}</span></div></div><div class="entry-actions"><button onclick="restoreEntry('${e.id}')">Restore</button></div></div></div>`).join('')}`:''}`;dashboardList();}
-function dashboardList(){const q=search.toLowerCase();const a=sortOldest(activeEntries().filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q)));
- $('#dashList').innerHTML=a.length?a.map(e=>entryCard(e,true)).join(''):'<div class="card empty">No entries found.</div>';}
+function dashboardList(){const q=search.toLowerCase();const a=sortOldest(activeEntries().filter(e=>isOpen(e)&&(!q||JSON.stringify(e).toLowerCase().includes(q))));
+ $('#dashList').innerHTML=a.length?a.map(e=>entryCard(e,true)).join(''):'<div class="card empty">No open entries found. Resolved cases are in the Resolved Cases menu.</div>';}
 function fieldInput(cat,f,val=''){const [name,label,type,opts]=f;
  if(type==='select')return `<label>${label}</label><select name="${name}" ${name==='issue_type'?'onchange="toggleOtherIssue(this)"':''}>${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
  let attrs='';
@@ -387,12 +387,13 @@ function entrySNCount(e){return visibleSerials(e).length+(e.physical_serials||[]
 function downloadSNFormat(){download('S2W_SN_Upload_Format.csv',csv([['Serial Number','MO Number'],['EXAMPLE_SN_001','51573307'],['EXAMPLE_SN_002','51573307']]));}
 function toggleOtherIssue(sel){const wrap=document.getElementById('wrap-other_issue_type');if(wrap)wrap.style.display=(sel&&sel.value==='Other')?'':'none';}
 function parseSN(t){return [...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^[A-Za-z0-9-]{6,}$/.test(x)&&/\d/.test(x)&&!/^(sn|serial|serial_number|system|physical)$/i.test(x))) ]}
-function statusChips(cat){const a=activeEntries().filter(e=>e.category===cat);const c=CATS[cat];
+function openStatuses(cat){return CATS[cat].statuses.filter(s=>!['Resolved','Delivered','Inward Done'].includes(s))}
+function statusChips(cat){const a=activeEntries().filter(e=>e.category===cat&&isOpen(e));
  let chips='';
- if(cat==='s2w'){chips=`<button class="chip pend" onclick="setFilter('Inward Pending')">${a.filter(e=>e.status==='Inward Pending'||e.status==='Dispatched').length} Pending</button><button class="chip done" onclick="setFilter('Inward Done')">${a.filter(e=>e.status==='Inward Done').length} Inward Done</button><button class="chip cancel" onclick="setFilter('Cancelled')">${a.filter(e=>e.status==='Cancelled').length} Cancelled</button>`;}
- else if(cat==='notdelivery'){chips=`<button class="chip pend" onclick="setFilter('Not Delivered')">${a.filter(e=>e.status==='Not Delivered').length} Not Delivered</button><button class="chip done" onclick="setFilter('Delivered')">${a.filter(e=>e.status==='Delivered').length} Delivered</button>`;}
- else{chips=`<button class="chip pend" onclick="setFilter('Pending')">${a.filter(e=>e.status==='Pending').length} Pending</button><button class="chip done" onclick="setFilter('Resolved')">${a.filter(e=>e.status==='Resolved').length} Resolved</button>`;}
- return chips+`<button class="chip total" onclick="setFilter('All')">${a.length} Total Entries</button>`;}
+ if(cat==='s2w'){chips=`<button class="chip pend" onclick="setFilter('Inward Pending')">${a.filter(e=>e.status==='Inward Pending'||e.status==='Dispatched').length} Pending</button><button class="chip cancel" onclick="setFilter('Cancelled')">${a.filter(e=>e.status==='Cancelled').length} Cancelled</button>`;}
+ else if(cat==='notdelivery'){chips=`<button class="chip pend" onclick="setFilter('Not Delivered')">${a.filter(e=>e.status==='Not Delivered').length} Not Delivered</button>`;}
+ else{chips=`<button class="chip pend" onclick="setFilter('Pending')">${a.filter(e=>e.status==='Pending').length} Pending</button>`;}
+ return chips+`<button class="chip total" onclick="setFilter('All')">${a.length} Open Entries</button>`;}
 function setFilter(st){filterStatus=st;render()}
 function toggleForm(){showForm=!showForm;if(!showForm)editing=null;render()}
 function entryFormHtml(cat,e,modal){const c=CATS[cat];return `${modal?'':'<div class="card" style="margin-top:14px"><h3>Add Entry</h3>'}<form id="entryForm"><div class="formgrid">
@@ -407,21 +408,22 @@ function entryFormHtml(cat,e,modal){const c=CATS[cat];return `${modal?'':'<div c
  ${cat!=='mismatch'?`<label>Attachment — POD / Photo / Screenshot (max 3 files, 2 MB each)</label><input type="file" name="attachments" multiple accept="image/*,.pdf">${(e?.attachments||[]).length?`<p class="mut">Already attached: ${e.attachments.map(a=>esc(a.name)).join(', ')}</p>`:''}`:''}
  <label>Add Comment (saved in history, never overwritten)</label><textarea name="new_comment" rows="2" placeholder="Update for this issue..."></textarea><div class="row" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button><button type="button" onclick="${modal?'closeEditModal()':'toggleForm()'}">Cancel</button></div></form>${modal?'':'</div>'}`;}
 function category(cat){const c=CATS[cat];const e=null;const open=showForm&&!editing;
- const all=activeEntries().filter(x=>x.category===cat);const snTotal=all.reduce((n,x)=>n+entrySNCount(x),0);
+ const all=activeEntries().filter(x=>x.category===cat&&isOpen(x));const snTotal=all.reduce((n,x)=>n+entrySNCount(x),0);
  $('#view').innerHTML=`<div class="pagehead"><div><h2>${c.label}</h2><p style="max-width:760px">${DESC[cat]}</p></div>
  <div class="row">${c.sn?`<button onclick="downloadAllSN('${cat}')">${ICON.download} Download all SN (${snTotal})</button>`:''}<button class="primary" onclick="toggleForm()">+ Add Entry</button></div></div>
  <div class="card" style="padding:14px 18px"><div class="chips" style="margin-top:0">${statusChips(cat)}</div></div>
  ${open?entryFormHtml(cat,null,false):''}
  <div class="toolbar"><div class="searchbox">${ICON.search}<input placeholder="Search in ${c.label}... (MO, serial, store)" value="${esc(search)}" oninput="search=this.value;categoryList('${cat}')"></div>
  <button class="pillbtn ${filterStatus==='All'?'active':''}" onclick="setFilter('All')">All · ${all.length}</button>
- ${c.statuses.map(s=>`<button class="pillbtn ${filterStatus===s?'active':''}" onclick="setFilter('${s}')">${s} · ${all.filter(x=>x.status===s).length}</button>`).join('')}</div>
+ ${openStatuses(cat).map(s=>`<button class="pillbtn ${filterStatus===s?'active':''}" onclick="setFilter('${s}')">${s} · ${all.filter(x=>x.status===s).length}</button>`).join('')}</div>
+ <p class="mut" style="margin:0 2px 10px">Only pending / open cases are shown here. Resolved cases move to the <b>Resolved Cases</b> menu.</p>
  <div id="catList"></div>`;
  if(open){$('#entryForm').onsubmit=ev=>saveEntry(ev,cat);const sel=document.querySelector('[name="issue_type"]');if(sel)toggleOtherIssue(sel);}
  categoryList(cat);}
-function categoryList(cat){const all=activeEntries().filter(x=>x.category===cat);
+function categoryList(cat){const all=activeEntries().filter(x=>x.category===cat&&isOpen(x));
  const list=sortOldest(all.filter(x=>(filterStatus==='All'||x.status===filterStatus)&&(!search||JSON.stringify(x).toLowerCase().includes(search.toLowerCase()))));
  const snShown=list.reduce((n,x)=>n+entrySNCount(x),0);
- $('#catList').innerHTML=`<p class="showing">Showing ${list.length} of ${all.length} entries · ${snShown} SN in shown entries${CATS[cat].sn?' — Download all SN covers these':''}</p>`+(list.length?list.map(x=>entryCard(x)).join(''):'<div class="card empty">No entries.</div>');}
+ $('#catList').innerHTML=`<p class="showing">Showing ${list.length} of ${all.length} open entries · ${snShown} SN in shown entries${CATS[cat].sn?' — Download all SN covers these':''}</p>`+(list.length?list.map(x=>entryCard(x)).join(''):'<div class="card empty">No pending / open entries. Resolved cases are in the Resolved Cases menu.</div>');}
 async function readAttachments(fileList,existing){const out=[...(existing||[])];const files=[...(fileList||[])];
  if(files.length+out.length>3)throw new Error('Maximum 3 attachments per entry.');
  for(const file of files){if(file.size>2*1024*1024)throw new Error(file.name+' is larger than 2 MB.');
@@ -651,7 +653,29 @@ function downloadPendingSN(id){const e=entries.find(x=>x.id===id);if(!e)return;c
  serialsForMos(e,pendingMos(e)).forEach(sn=>rows.push([e.store_name,(e.sn_mo&&e.sn_mo[sn])||(mos.length===1?mos[0]:''),sn,'Inward Pending']));
  download('Inward_Pending_SN_'+e.store_name+'.csv',csv(rows));}
 function downloadAllEntriesSN(){download('All_SN.csv',csv(snRows(activeEntries())))}
-function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(activeEntries().filter(e=>e.category===cat))))}
+function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(activeEntries().filter(e=>e.category===cat&&isOpen(e)))))}
+
+let resolvedCat='All';
+function setResolvedCat(k){resolvedCat=k;render()}
+function resolvedCases(){const all=activeEntries().filter(e=>isResolved(e));
+ const snTotal=all.reduce((n,e)=>n+entrySNCount(e),0);
+ $('#view').innerHTML=`<div class="pagehead"><div><h2>Resolved Cases</h2><p style="max-width:760px">All resolved cases from every category — Resolved, Delivered and Inward Done. These cases no longer appear in the category pendency lists. To reopen a case, change its status back to Pending.</p></div>
+ <div class="row">${snTotal?`<button onclick="downloadResolvedSN()">${ICON.download} Download all SN (${snTotal})</button>`:''}</div></div>
+ <div class="card" style="padding:14px 18px"><div class="chips" style="margin-top:0">
+ <button class="chip done" onclick="setFilter('All')">${all.length} Resolved Cases</button>
+ ${['Resolved','Delivered','Inward Done'].map(s=>`<button class="chip total" onclick="setFilter('${s}')">${all.filter(e=>e.status===s).length} ${s}</button>`).join('')}
+ </div></div>
+ <div class="toolbar"><div class="searchbox">${ICON.search}<input placeholder="Search resolved cases... (MO, serial, store)" value="${esc(search)}" oninput="search=this.value;resolvedList()"></div>
+ <button class="pillbtn ${resolvedCat==='All'?'active':''}" onclick="setResolvedCat('All')">All Categories · ${all.length}</button>
+ ${Object.entries(CATS).map(([k,v])=>`<button class="pillbtn ${resolvedCat===k?'active':''}" onclick="setResolvedCat('${k}')">${v.label} · ${all.filter(e=>e.category===k).length}</button>`).join('')}</div>
+ <div id="resolvedList"></div>`;
+ resolvedList();}
+function resolvedList(){const all=activeEntries().filter(e=>isResolved(e));
+ const list=all.filter(e=>(resolvedCat==='All'||e.category===resolvedCat)&&(filterStatus==='All'||e.status===filterStatus)&&(!search||JSON.stringify(e).toLowerCase().includes(search.toLowerCase())))
+  .sort((a,b)=>String(b.resolved_at||b.updated_at||b.created_at||'').localeCompare(String(a.resolved_at||a.updated_at||a.created_at||'')));
+ const snShown=list.reduce((n,e)=>n+entrySNCount(e),0);
+ $('#resolvedList').innerHTML=`<p class="showing">Showing ${list.length} of ${all.length} resolved cases · ${snShown} SN in shown cases</p>`+(list.length?list.map(e=>entryCard(e)).join(''):'<div class="card empty">No resolved cases found.</div>');}
+function downloadResolvedSN(){download('Resolved_SN.csv',csv(snRows(activeEntries().filter(e=>isResolved(e)))))}
 
 const DQ_TYPES={'invalid-mo':'Invalid MO','driver':'Driver Problem','vehicle':'Vehicle Problem','qty-mismatch':'Qty / SN Mismatch','unmapped-sn':'SN Without MO Mapping','garbage-sn':'Wrong Serial Number','missing-sn':'Missing Serial Numbers','missing-entered-by':'Missing Entered By','cancelled-mo':'Cancelled MO Problem','inward-done-mo':'Inward Done MO Problem'};
 function entryProblems(e){const f=e.fields||{},out=[],add=(t,m)=>out.push({type:t,msg:m});
