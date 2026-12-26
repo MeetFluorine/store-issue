@@ -3,6 +3,13 @@
 <title>Shadowfax Issue Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14213D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Issue Tracker">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>(function(){try{var t=localStorage.getItem('issueTrackerTheme');if(t!=='dark'&&t!=='light')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
@@ -426,6 +433,16 @@ html[data-theme="dark"] .dashTop{background:rgba(23,35,58,.9)}
  #toastWrap{bottom:calc(118px + env(safe-area-inset-bottom))}
 }
 @media(max-width:380px){.kpi4 .dashkpi{padding:11px}.kIcon{display:none}.metric2{grid-template-columns:1fr}}
+
+/* PWA install banner */
+#installBanner{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:12px;background:linear-gradient(135deg,#172B4D,#14213D);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgba(20,33,61,.4);max-width:520px;margin:0 auto}
+#installBanner.show{display:flex}
+#installBanner img{width:44px;height:44px;border-radius:11px;flex:0 0 44px}
+#installBanner .ib-t{font-weight:600;font-size:14.5px;line-height:1.3}
+#installBanner .ib-s{font-size:12.5px;color:#B9C6DA;line-height:1.35;margin-top:1px}
+#installBanner .ib-btn{background:#F26522;border:0;color:#fff;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer;flex:0 0 auto}
+#installBanner .ib-x{background:transparent;border:0;color:#B9C6DA;font-size:18px;cursor:pointer;padding:6px;flex:0 0 auto}
+@media(min-width:821px){#installBanner{bottom:22px;left:auto;right:22px;margin:0}}
 </style></head><body>
 <div class="app">
 <aside id="sidebar">
@@ -441,6 +458,12 @@ html[data-theme="dark"] .dashTop{background:rgba(23,35,58,.9)}
 <section id="view"><div class="skelwrap" aria-busy="true" aria-label="Loading"><div class="skel skel-title"></div><div class="skel skel-sub"></div><div class="skel-kpis"><div class="skel skel-kpi"></div><div class="skel skel-kpi"></div><div class="skel skel-kpi"></div></div><div class="skel skel-card"></div><div class="skel skel-card"></div><div class="skel skel-card"></div></div></section>
 <footer class="appfooter">Made with <span class="heart">❤️</span> by Chandan Yadav</footer>
 </div>
+</div>
+<div id="installBanner" role="dialog" aria-label="Install app">
+<img src="icon-192.png" alt="">
+<div style="flex:1;min-width:0"><div class="ib-t">Install Issue Tracker</div><div class="ib-s" id="installSub">Add it to your home screen for quick access.</div></div>
+<button class="ib-btn" id="installBtn" type="button">Install</button>
+<button class="ib-x" id="installClose" type="button" aria-label="Dismiss">&times;</button>
 </div>
 <nav class="bottomNav" id="bottomNav" aria-label="Mobile navigation"></nav>
 <script defer src="config.js"></script>
@@ -1290,4 +1313,40 @@ renderNav();showSkeleton();
    before DOMContentLoaded, so init/load must wait for it — inline scripts ignore defer. */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{initClient();load();});
 else{initClient();load();}
-</script></body></html>
+</script>
+<script>
+/* PWA: service worker + install prompt (first visit; dismiss is remembered) */
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+  const KEY='issueTrackerInstallDismissed';
+  const banner=document.getElementById('installBanner');
+  const btn=document.getElementById('installBtn');
+  const sub=document.getElementById('installSub');
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  let dismissed=false; try{dismissed=localStorage.getItem(KEY)==='1';}catch(e){}
+  if(standalone||dismissed) return;
+  function hide(remember){banner.classList.remove('show');if(remember)try{localStorage.setItem(KEY,'1');}catch(e){}}
+  document.getElementById('installClose').addEventListener('click',()=>hide(true));
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); deferred=e;
+    banner.classList.add('show');
+  });
+  btn.addEventListener('click',async()=>{
+    if(!deferred){hide(true);return;}
+    deferred.prompt();
+    try{const choice=await deferred.userChoice; if(choice&&choice.outcome==='accepted')hide(true); else hide(true);}catch(e){hide(true);}
+    deferred=null;
+  });
+  window.addEventListener('appinstalled',()=>hide(true));
+  /* iOS Safari has no install prompt: show Add to Home Screen hint */
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isSafari=/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent);
+  if(isIOS&&isSafari){
+    sub.textContent='Tap Share, then "Add to Home Screen".';
+    btn.textContent='Got it';
+    setTimeout(()=>banner.classList.add('show'),1200);
+  }
+})();
+</script>
+</body></html>
