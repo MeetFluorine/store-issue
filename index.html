@@ -215,6 +215,121 @@ html[data-theme="dark"] .attn{background:#1B2F52}
 #dashTip.show{opacity:1}
 @media(max-width:1250px){.dashkpis{grid-template-columns:repeat(3,1fr)}.span8,.span4{grid-column:span 12}}
 @media(max-width:820px){.content{padding:16px 10px 32px}.dashkpis{grid-template-columns:repeat(2,1fr)}.dashattn{grid-template-columns:1fr}.span6{grid-column:span 12}.barrow{grid-template-columns:104px 1fr 62px}.flow{gap:4px}.flow .bar{width:12px}.dashkpi .n{font-size:24px}}
+
+/* ===== Mobile redesign (approved mockup) — phones/tablets only, desktop unchanged ===== */
+.bottomNav{display:none}
+.addSheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.addSheetGrid button{min-height:64px;justify-content:flex-start;text-align:left;font-weight:600;border-radius:14px}
+.addSheetGrid .nic{width:22px;height:22px;flex:0 0 22px;display:inline-flex}.addSheetGrid .nic svg{width:22px;height:22px}
+.addSheetGrid .cnt{margin-left:auto;color:var(--mut);font-size:12px;font-weight:600}
+@media(max-width:820px){
+ html,body{overflow-x:hidden;max-width:100vw}
+ body{font-size:14px;-webkit-tap-highlight-color:transparent}
+ .content{padding:14px 12px calc(96px + env(safe-area-inset-bottom));min-width:0}
+ .appfooter{padding-bottom:6px}
+ .menuBtn{display:none!important}
+ /* Drawer above bottom nav */
+ aside{width:min(84vw,320px);flex-basis:min(84vw,320px);z-index:60;overflow-y:auto;padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+ .scrim{z-index:55}
+ nav button{min-height:52px;max-height:none;flex:0 0 auto;font-size:15px;padding:12px 14px}
+ .themeToggle{min-height:48px}
+ /* Bottom navigation with centre Add */
+ .bottomNav{display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(20,33,61,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .bottomNav button{border:0;background:transparent;color:var(--mut);flex-direction:column;gap:2px;min-height:52px;padding:6px 2px;border-radius:12px;font-size:11px;font-weight:600;position:relative}
+ .bottomNav button svg{width:22px;height:22px}
+ .bottomNav button.active{color:var(--total)}
+ .bottomNav button.active::before{content:'';position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:99px;background:#F2C230}
+ .bottomNav .addBtn{width:60px;height:60px;min-height:60px;margin:-22px auto 0;border-radius:50%;background:#172B4D;color:#fff;box-shadow:0 10px 24px rgba(20,33,61,.35);border:4px solid var(--bg);font-size:11px}
+ html[data-theme="dark"] .bottomNav .addBtn{background:#F2C230;color:#14213D}
+ .bottomNav .addBtn svg{width:26px;height:26px}
+ .bottomNav .badge{position:absolute;top:2px;right:calc(50% - 24px);background:var(--ok);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:1px 6px;line-height:1.5}
+ /* Headers + search */
+ .pagehead{gap:10px;margin-bottom:12px}.pagehead h1{font-size:23px}.pagehead h2{font-size:22px}.pagehead p{font-size:13px}
+ .pagehead .row{width:100%}.pagehead .row button{flex:1;min-height:46px}
+ .searchbox{width:100%;min-width:0}.searchbox input{height:48px;font-size:16px}
+ /* Thumb-friendly controls; 16px inputs stop iOS zoom */
+ button,.btn{min-height:44px}
+ input,select,textarea{min-height:46px;font-size:16px;padding:11px 12px}
+ textarea{min-height:96px}
+ label{font-size:13.5px;margin:14px 0 6px}
+ .formgrid{grid-template-columns:1fr}
+ .card{padding:15px 14px;border-radius:16px}
+ /* Filter chips: one swipeable row, no wrap squeeze */
+ .toolbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin:12px -12px 4px;padding-left:12px;padding-right:12px;scrollbar-width:none}
+ .toolbar::-webkit-scrollbar{display:none}
+ .toolbar .searchbox{flex:0 0 72vw;min-width:0}
+ .pillbtn{flex:0 0 auto;min-height:42px;padding:9px 16px;white-space:nowrap}
+ .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:0 0 auto;min-height:38px;display:inline-flex;align-items:center;padding:8px 13px;font-size:13px}
+ .showing{font-size:12.5px}
+ /* Compact entry cards */
+ .entry{padding:14px;margin:10px 0;border-radius:16px}
+ .store{font-size:15.5px;word-break:break-word}
+ .badges{gap:6px}.pill,.agebadge{font-size:11.5px}
+ .entry-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px;margin-top:10px}
+ .entry-actions button{min-height:46px;padding:9px 8px;font-size:13px}
+ .entry-actions select{grid-column:1/-1;width:100%;min-height:48px;font-size:16px}
+ .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:12px;padding-top:12px}
+ .field{border-left:0;padding:0;min-width:0;max-width:none;flex:none}
+ .field.snfield{grid-column:1/-1;min-width:0}
+ .field .fv{font-size:13px}
+ .attachrow button,.attachrow a{min-height:44px;display:inline-flex;align-items:center}
+ .comments{margin-top:10px}.journey{padding-left:18px}.jitem::before{left:-25px}
+ .commentForm{padding:12px}.commentForm .row button{flex:1;min-height:48px}
+ .moChips span{font-size:12px;padding:6px 10px}
+ .pendingBox,.doneBox,.cancelledBox{padding:12px}.pendingBox .row button,.doneBox .row button,.cancelledBox .row button{flex:1 1 100%;min-height:46px}
+ /* Add form: sticky save above bottom nav */
+ .addFormCard{padding-bottom:8px}
+ .formActions{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;background:var(--card);padding:10px 0 4px;margin-top:16px!important;border-top:1px solid var(--softline)}
+ .formActions button{flex:1;min-height:52px;font-size:15px;font-weight:700}
+ .formActions button[type="button"]{flex:0 0 104px;font-weight:600}
+ /* Edit + MO popup as bottom sheets */
+ .modalBackdrop{padding:0;align-items:flex-end}
+ .modalCard{width:100%!important;max-width:100%;height:auto;max-height:93dvh;border-radius:22px 22px 0 0;border:0;animation:sheetUp .24s ease}
+ .modalCard::before{content:'';display:block;width:44px;height:5px;border-radius:99px;background:var(--line);margin:10px auto 0;flex:0 0 auto}
+ .modalHead{padding:10px 16px 12px}.modalHead h3{font-size:18px}
+ .modalClose{min-width:44px;min-height:44px;font-size:26px}
+ .modalBody{padding:4px 16px calc(18px + env(safe-area-inset-bottom))}
+ .modalBody .formActions{bottom:0}
+ .cancelMoList label{min-height:58px;padding:13px 14px;font-size:15.5px;border-radius:14px}
+ .cancelMoList input{width:23px;height:23px;min-height:23px}
+ #moModal .row button{flex:1;min-height:52px;font-size:15px;font-weight:700}
+ #moModal .row #moClose{flex:0 0 104px;font-weight:600}
+ @keyframes sheetUp{from{transform:translateY(36px);opacity:.6}to{transform:none;opacity:1}}
+ /* Dashboard mobile */
+ .dashwrap{gap:10px}.dashkpis{grid-template-columns:1fr 1fr;gap:10px}
+ .dashkpi{padding:14px;border-radius:16px}
+ .dashkpi:nth-child(2){grid-column:1/-1;order:-1;background:#172B4D;color:#fff;border-color:#172B4D}
+ .dashkpi:nth-child(2) .n{font-size:38px;color:#F2C230!important}
+ .dashkpi:nth-child(2) .s{color:#B9C6DA}
+ .dashkpi:nth-child(6){grid-column:1/-1}
+ .dashkpi .n{font-size:25px}.dashkpi .l{font-size:13.5px}
+ .dashattn{grid-template-columns:1fr;gap:10px}.attn{padding:14px;border-radius:16px}
+ .dashgrid{gap:10px}.panel{padding:15px 14px;border-radius:16px}
+ .panel h3{font-size:16px;padding-right:76px}.panel .sub{font-size:12.5px}
+ .legend{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin:0 -14px 6px;padding-left:14px;padding-right:14px;scrollbar-width:none}
+ .legend::-webkit-scrollbar{display:none}
+ .legend button{flex:0 0 auto;min-height:40px;white-space:nowrap}
+ .barrow{grid-template-columns:96px 1fr 56px;gap:8px;font-size:12.5px}
+ .flow{height:180px;gap:3px}.flow .bars{height:142px;gap:3px}.flow .bar{width:11px}
+ .flow .wl{font-size:10px;transform:rotate(-38deg);transform-origin:top center;margin-top:8px}
+ .latestrow{min-height:52px;align-items:center;padding:11px 2px}
+ .latestrow .m{word-break:break-word}
+ /* KPI / age / skeleton */
+ .kpigrid{grid-template-columns:1fr;gap:10px}.kpicard{padding:14px 16px}.kpi{font-size:26px}
+ .agegrid{grid-template-columns:1fr 1fr;gap:10px}
+ .skel-kpis{grid-template-columns:1fr 1fr;gap:10px}.skel-kpi{height:84px}
+ .catgrid{grid-template-columns:1fr;gap:10px}
+ /* Toast above bottom nav */
+ #toastWrap{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}
+ .warn{font-size:13px}
+}
+@media(max-width:380px){
+ .barrow{grid-template-columns:84px 1fr 50px}
+ .bottomNav button{font-size:10.5px}
+ .entry-actions button{font-size:12.5px}
+}
 </style></head><body>
 <div class="app">
 <aside id="sidebar">
@@ -231,6 +346,7 @@ html[data-theme="dark"] .attn{background:#1B2F52}
 <footer class="appfooter">Made with <span class="heart">❤️</span> by Chandan Yadav</footer>
 </div>
 </div>
+<nav class="bottomNav" id="bottomNav" aria-label="Mobile navigation"></nav>
 <script defer src="config.js"></script>
 <script>
 const CATS={
@@ -263,6 +379,8 @@ const ICON={
  search:svgIcon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>'),
  download:svgIcon('<path d="M12 3v12"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/>'),
  edit:svgIcon('<path d="M16.5 4.5 19.5 7.5 8 19H5v-3L16.5 4.5Z"/>'),
+ plus:svgIcon('<path d="M12 5v14M5 12h14"/>'),
+ menu:svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
  trash:svgIcon('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>')
 };
 let entries=[],current='dashboard',editing=null,filterStatus='All',search='',showForm=false;
@@ -313,8 +431,34 @@ async function persist(e){ if(sb){
 async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
 function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CATS).map(([k,v])=>[k,v.label])];
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${current===k?'active':''}" onclick="go('${k}')"><span class="nic">${ICON[k]}</span>${l}</button>`).join('')
- +`<div class="navsep"></div><button class="${current==='resolved'?'active':''}" onclick="go('resolved')"><span class="nic">${ICON.check}</span>Resolved Cases (${activeEntries().filter(e=>isResolved(e)).length})</button><button class="${current==='report'?'active':''}" onclick="go('report')"><span class="nic">${ICON.report}</span>Generate Report</button><button class="${current==='dataquality'?'active':''}" onclick="go('dataquality')"><span class="nic">${ICON.dataquality}</span>Data Quality</button>`;}
-function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='';resolvedCat='All';document.body.classList.remove('navopen');renderNav();render()}
+ +`<div class="navsep"></div><button class="${current==='resolved'?'active':''}" onclick="go('resolved')"><span class="nic">${ICON.check}</span>Resolved Cases (${activeEntries().filter(e=>isResolved(e)).length})</button><button class="${current==='report'?'active':''}" onclick="go('report')"><span class="nic">${ICON.report}</span>Generate Report</button><button class="${current==='dataquality'?'active':''}" onclick="go('dataquality')"><span class="nic">${ICON.dataquality}</span>Data Quality</button>`;renderBottomNav();}
+
+function renderBottomNav(){const el=document.getElementById('bottomNav');if(!el)return;
+ const resCount=activeEntries().filter(e=>isResolved(e)).length;
+ el.innerHTML=`
+ <button class="${current==='dashboard'?'active':''}" onclick="go('dashboard')" aria-label="Dashboard">${ICON.dashboard}<span>Dashboard</span></button>
+ <button class="${current==='s2w'?'active':''}" onclick="go('s2w')" aria-label="S2W Dispatched">${ICON.s2w}<span>S2W</span></button>
+ <button class="addBtn" onclick="mobileAdd()" aria-label="Add entry">${ICON.plus}<span>Add</span></button>
+ <button class="${current==='resolved'?'active':''}" onclick="go('resolved')" aria-label="Resolved Cases">${ICON.check}<span>Resolved</span>${resCount?`<span class="badge">${resCount}</span>`:''}</button>
+ <button onclick="document.body.classList.add('navopen')" aria-label="Open menu">${ICON.menu}<span>Menu</span></button>`;}
+function mobileAdd(){
+ if(CATS[current]){if(!showForm)toggleForm();
+  setTimeout(()=>{const f=document.getElementById('entryForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});},60);return;}
+ document.getElementById('addSheet')?.remove();
+ const bd=document.createElement('div');bd.id='addSheet';bd.className='modalBackdrop';bd.style.zIndex='9500';
+ bd.innerHTML=`<div class="modalCard" role="dialog" aria-modal="true" aria-label="Add entry" style="width:min(560px,100%)">
+ <div class="modalHead"><div><h3>Add Entry</h3><div class="mut">Choose the issue category.</div></div>
+ <button type="button" class="modalClose" aria-label="Close" onclick="closeAddSheet()">&times;</button></div>
+ <div class="modalBody"><div class="addSheetGrid">${Object.entries(CATS).map(([k,v])=>{
+   const n=activeEntries().filter(e=>e.category===k&&isOpen(e)).length;
+   return `<button type="button" onclick="pickAddCat('${k}')"><span class="nic">${ICON[k]}</span><span>${v.label}</span><span class="cnt">${n} open</span></button>`;}).join('')}</div></div></div>`;
+ bd.addEventListener('mousedown',ev=>{if(ev.target===bd)closeAddSheet();});
+ document.body.appendChild(bd);document.body.classList.add('modalopen');}
+function closeAddSheet(){document.getElementById('addSheet')?.remove();
+ if(!document.getElementById('editModal')&&!document.getElementById('moModal'))document.body.classList.remove('modalopen');}
+function pickAddCat(k){closeAddSheet();go(k);showForm=true;render();
+ setTimeout(()=>{const f=document.getElementById('entryForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='';resolvedCat='All';document.body.classList.remove('navopen');renderNav();render();if(window.innerWidth<=820)window.scrollTo(0,0)}
 function isResolved(e){return ['Resolved','Delivered','Inward Done'].includes(e.status)}
 function activeEntries(){return entries.filter(e=>!e.deleted_at)}
 function isOpen(e){return !isResolved(e)}
@@ -625,7 +769,7 @@ function statusChips(cat){const a=activeEntries().filter(e=>e.category===cat&&is
  return chips+`<button class="chip total" onclick="setFilter('All')">${a.length} Open Entries</button>`;}
 function setFilter(st){filterStatus=st;render()}
 function toggleForm(){showForm=!showForm;if(!showForm)editing=null;render()}
-function entryFormHtml(cat,e,modal){const c=CATS[cat];return `${modal?'':'<div class="card" style="margin-top:14px"><h3>Add Entry</h3>'}<form id="entryForm"><div class="formgrid">
+function entryFormHtml(cat,e,modal){const c=CATS[cat];return `${modal?'':'<div class="card addFormCard" style="margin-top:14px"><h3>Add Entry</h3>'}<form id="entryForm"><div class="formgrid">
  <div><label>Store Name * (Rajasthan)</label><select name="store_name" required><option value="">Select store</option>${[...new Set([...STORES,...(e&&!STORES.includes(e.store_name)?[e.store_name]:[])])].map(st=>`<option ${e?.store_name===st?'selected':''}>${st}</option>`).join('')}</select></div>
  <div><label>Entered By *</label><input name="entered_by" required placeholder="Your name" value="${esc(e?.fields?.entered_by||enteredByName())}"></div>
  ${c.fields.map(f=>`<div ${f[0]==='other_issue_type'?'id="wrap-other_issue_type"':''}>${fieldInput(cat,f,e?.fields?.[f[0]]||'')}</div>`).join('')}
@@ -635,7 +779,7 @@ function entryFormHtml(cat,e,modal){const c=CATS[cat];return `${modal?'':'<div c
  <p class="mut" style="margin:10px 2px 0">SLA: ${SLA_DAYS[cat]} days from issue date · Due date auto-calculates on the card.</p>
  ${snInputs(cat,e||{})}
  ${cat!=='mismatch'?`<label>Attachment — POD / Photo / Screenshot (max 3 files, 2 MB each)</label><input type="file" name="attachments" multiple accept="image/*,.pdf">${((e?.attachments||[]).length||(e?.attachmentNames||[]).length)?`<p class="mut">Already attached: ${((e.attachments||[]).length?e.attachments.map(a=>a.name):e.attachmentNames).map(n=>esc(n)).join(', ')}</p>`:''}`:''}
- <label>Add Comment (saved in history, never overwritten)</label><textarea name="new_comment" rows="2" placeholder="Update for this issue..."></textarea><div class="row" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button><button type="button" onclick="${modal?'closeEditModal()':'toggleForm()'}">Cancel</button></div></form>${modal?'':'</div>'}`;}
+ <label>Add Comment (saved in history, never overwritten)</label><textarea name="new_comment" rows="2" placeholder="Update for this issue..."></textarea><div class="row formActions" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button><button type="button" onclick="${modal?'closeEditModal()':'toggleForm()'}">Cancel</button></div></form>${modal?'':'</div>'}`;}
 function category(cat){const c=CATS[cat];const e=null;const open=showForm&&!editing;
  const all=activeEntries().filter(x=>x.category===cat&&isOpen(x));const snTotal=all.reduce((n,x)=>n+entrySNCount(x),0);
  $('#view').innerHTML=`<div class="pagehead"><div><h2>${c.label}</h2><p style="max-width:760px">${DESC[cat]}</p></div>
