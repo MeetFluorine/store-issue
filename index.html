@@ -1155,11 +1155,11 @@ async function restoreEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;
  try{await persist(e);if(!sb)saveLocal();render()}catch(err){alert(err.message);load()}}
 function download(name,content,type='text/csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function csv(rows){return rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')}
-function snRows(list){const rows=[['Store Name','Category','MO Number','Status','MO Status','Serial Number','Physical Serial Number']];
+function snRows(list){const rows=[['Store Name','Category','MO Number','Status','MO Status','Serial Number','Error / Issue Type','Physical Serial Number']];
  list.forEach(e=>{const vis=visibleSerials(e),cm=cancelledMos(e),dm=inwardDoneMos(e),mos=moList(e.fields?.mo_number);
   vis.forEach(sn=>{const mo=String((e.sn_mo&&e.sn_mo[sn])||(mos.length===1?mos[0]:e.fields?.mo_number||''));
-   rows.push([e.store_name,CATS[e.category].label,mo,e.status,cm.includes(mo)?'Cancelled':dm.includes(mo)?'Inward Done':e.category==='s2w'&&(cm.length||dm.length)?'Inward Pending':'',sn,'']);});
-  (e.physical_serials||[]).forEach(sn=>rows.push([e.store_name,CATS[e.category].label,e.fields?.mo_number||'',e.status,'','',sn]));});return rows;}
+   rows.push([e.store_name,CATS[e.category].label,mo,e.status,cm.includes(mo)?'Cancelled':dm.includes(mo)?'Inward Done':e.category==='s2w'&&(cm.length||dm.length)?'Inward Pending':'',sn,e.category==='it'?[e.fields?.issue_type,e.fields?.other_issue_type].filter(Boolean).join(' - '):'','']);});
+  (e.physical_serials||[]).forEach(sn=>rows.push([e.store_name,CATS[e.category].label,e.fields?.mo_number||'',e.status,'','',e.category==='it'?[e.fields?.issue_type,e.fields?.other_issue_type].filter(Boolean).join(' - '):'',sn]));});return rows;}
 function downloadSN(id){download('SN_'+id+'.csv',csv(snRows(entries.filter(e=>e.id===id))))}
 function downloadCancelledSN(id){const e=entries.find(x=>x.id===id);if(!e)return;const mos=moList(e.fields?.mo_number);
  const rows=[['Store Name','Cancelled MO','Serial Number','Status']];
