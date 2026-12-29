@@ -18,7 +18,7 @@
 
 html[data-theme="dark"]{--navy:#DCE7F5;--dark:#0B1526;--bg:#0E1626;--card:#17233A;--line:#2A3A57;--text:#E6EDF7;--mut:#9FB0C7;--pend-bg:#3A2C14;--pend:#F5B04C;--ok-bg:#123524;--ok:#4ADE80;--info-bg:#22314F;--info:#C7D5EA;--danger:#F87171;--shadow:0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25);--surface:#17233A;--input:#101B2F;--hover:#1E2D49;--softline:#243450;--total-bg:#1B2F52;--total:#7FB0FF;--cancel-bg:#3D1D24;--chip-total-bg:#22314F;--warn-bg:#33270F;--warn-line:#6B5316;--warn-text:#F5C86B;color-scheme:dark}
 body,aside,.card,.kpicard,.catcard,.entry,button,input,select,textarea,.chip,.pill,.kpiicon,.caticon,.searchbox input{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
-html[data-theme="dark"] .caticon.c-outward{background:#3A2A14;color:#F5B04C}html[data-theme="dark"] .caticon.c-s2w{background:#2B2145;color:#B79CFF}html[data-theme="dark"] .caticon.c-mismatch{background:#1B2F52;color:#7FB0FF}html[data-theme="dark"] .caticon.c-short,html[data-theme="dark"] .caticon.c-notdelivery{background:#3D1D24;color:#F87171}html[data-theme="dark"] .caticon.c-it{background:#12332E;color:#2DD4BF}
+html[data-theme="dark"] .caticon.c-s2w{background:#2B2145;color:#B79CFF}html[data-theme="dark"] .caticon.c-mismatch{background:#1B2F52;color:#7FB0FF}html[data-theme="dark"] .caticon.c-short,html[data-theme="dark"] .caticon.c-notdelivery{background:#3D1D24;color:#F87171}html[data-theme="dark"] .caticon.c-it{background:#12332E;color:#2DD4BF}
 html[data-theme="dark"] button.primary,html[data-theme="dark"] button.gold,html[data-theme="dark"] .pillbtn.active{background:#F2C230;border-color:#F2C230;color:#14213D}
 html[data-theme="dark"] button.primary:hover,html[data-theme="dark"] button.gold:hover{background:#FFD34D}
 html[data-theme="dark"] button.danger:hover{background:#3D1D24;border-color:#7F2D3A}
@@ -114,7 +114,7 @@ body.modalopen{overflow:hidden}
 .catcard:hover{border-color:#C3D3EA;box-shadow:0 6px 20px rgba(23,43,77,.08);transform:translateY(-1px)}
 .catcard .top{display:flex;align-items:center;gap:12px}.catcard h3{margin:0;font-size:16px;font-weight:600;flex:1}
 .caticon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 40px}.caticon svg{width:20px;height:20px}
-.caticon.c-outward{background:#FFF3E4;color:#C2700A}.caticon.c-s2w{background:#F1EAFE;color:#7C4DBE}.caticon.c-mismatch{background:#E4F0FE;color:#2563EB}.caticon.c-short{background:#FDECEC;color:#C2410C}.caticon.c-notdelivery{background:#FDECEC;color:var(--danger)}.caticon.c-it{background:#E6F4F1;color:#0F766E}
+.caticon.c-s2w{background:#F1EAFE;color:#7C4DBE}.caticon.c-mismatch{background:#E4F0FE;color:#2563EB}.caticon.c-short{background:#FDECEC;color:#C2410C}.caticon.c-notdelivery{background:#FDECEC;color:var(--danger)}.caticon.c-it{background:#E6F4F1;color:#0F766E}
 .arrow{color:#94A3B8;font-size:19px;line-height:1}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}
 .chip{border-radius:8px;padding:5px 10px;font-weight:600;font-size:12.5px;border:0;cursor:default}
@@ -447,7 +447,7 @@ html[data-theme="dark"] .dashTop{background:rgba(23,35,58,.9)}
 <div class="app">
 <aside id="sidebar">
  <div class="brand"><img class="logo" src="shadowfax-logo.png" alt="Shadowfax"><div class="side-sub">Issue Tracker</div><div class="side-sub2">A Shadowfax Tracker</div></div>
- <nav id="nav"><button class="active" onclick="go('dashboard')">Dashboard</button><button onclick="go('outward')">Outward Pending</button><button onclick="go('s2w')">S2W Dispatched MO</button><button onclick="go('mismatch')">Mismatched Deliveries</button><button onclick="go('short')">Short Deliveries</button><button onclick="go('notdelivery')">Not Delivery</button><button onclick="go('it')">IT Issue</button><div class="navsep"></div><button onclick="go('resolved')">Resolved Cases</button><button onclick="go('report')">Generate Report</button><button onclick="go('dataquality')">Data Quality</button></nav>
+ <nav id="nav"><button class="active" onclick="go('dashboard')">Dashboard</button><button onclick="go('s2w')">S2W Dispatched MO</button><button onclick="go('mismatch')">Mismatched Deliveries</button><button onclick="go('short')">Short Deliveries</button><button onclick="go('notdelivery')">Not Delivery</button><button onclick="go('it')">IT Issue</button><div class="navsep"></div><button onclick="go('resolved')">Resolved Cases</button><button onclick="go('report')">Generate Report</button><button onclick="go('dataquality')">Data Quality</button></nav>
 <button class="themeToggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" aria-pressed="false"><span class="track"><span class="knob"></span></span><span class="ticon" id="themeIcon"></span><span id="themeLabel">Dark mode</span></button>
 <div class="sidefoot">v1.0.0<br>© Shadowfax</div>
 </aside>
@@ -469,22 +469,20 @@ html[data-theme="dark"] .dashTop{background:rgba(23,35,58,.9)}
 <script defer src="config.js"></script>
 <script>
 const CATS={
- outward:{label:'Outward Pending',statuses:['Pending','Resolved'],sn:'optional',fields:[['receiving_date','Date of Receiving','date'],['transport_detail','Transport Detail','text'],['mo_number','MO Number','text'],['item_code','Item Code','text']]},
  s2w:{label:'S2W Dispatched MO',statuses:['Dispatched','Inward Pending','Cancelled','Inward Done'],sn:'single',fields:[['dispatch_subject','Dispatch Mail Subject','text'],['dispatch_date','Dispatch Date','date'],['mo_number','MO Number(s) (comma separated)','text'],['qty','Qty','number'],['vehicle_no','Vehicle No','text'],['driver_name','Driver Name','text'],['driver_number','Driver Number','tel']]},
  mismatch:{label:'Mismatched Deliveries',statuses:['Pending','Resolved'],sn:'physical',fields:[['i360_number','i360 Number','text'],['mo_number','MO Number','text']]},
  short:{label:'Short Deliveries',statuses:['Pending','Resolved'],fields:[['driver_name','Driver Name','text'],['vehicle','Vehicle','text'],['driver_mobile','Driver Mobile Number','tel'],['receiving_date','Date of Receiving','date'],['mo_number','MO Number','text'],['mo_qty','MO Qty','number'],['received_qty','Received Qty','number'],['item_code','Item Code','text']]},
  notdelivery:{label:'Not Delivery',statuses:['Not Delivered','Delivered'],fields:[['mo_number','MO Number','text'],['order_date','Order Date','date'],['item_code','Item Code','text'],['qty','Qty','number']]},
  it:{label:'IT Issue',statuses:['Pending','Resolved'],sn:'single',fields:[['issue_type','Issue Type','select',['Consumed but showing inventory','Dummy SN','Inventory not found','Lot ID issue','Other']],['other_issue_type','Other Issue Type','text']]}
 };
-const DESC={outward:'Outward pending entries. Entry: store name, date of receiving, transport detail, MO, item code and SN. Add SN manually or attach an Excel sheet.',s2w:'Store-to-warehouse dispatched MOs. Entry: store name, dispatch mail subject, MO(s), qty, vehicle no, driver name/number and dispatch status. Upload SN sheet with Serial Number + MO Number columns — to mark cancellation, select Cancelled status and tick which MO(s) are cancelled; no manual MO/SN editing needed.',mismatch:'Mismatched deliveries. Entry: store name, i360 number, MO and physical SN with current status.',short:'Short deliveries. Entry: store name, driver, vehicle, mobile, receiving date, MO qty, received qty and item code.',notdelivery:'Not delivered orders. Entry: store name, MO, order date, item code, qty and aging.',it:'IT issues. Entry: store name, issue type and SN (manual add or Excel attach, Download SN on every entry) with status.'};
+const DESC={s2w:'Store-to-warehouse dispatched MOs. Entry: store name, dispatch mail subject, MO(s), qty, vehicle no, driver name/number and dispatch status. Upload SN sheet with Serial Number + MO Number columns — to mark cancellation, select Cancelled status and tick which MO(s) are cancelled; no manual MO/SN editing needed.',mismatch:'Mismatched deliveries. Entry: store name, i360 number, MO and physical SN with current status.',short:'Short deliveries. Entry: store name, driver, vehicle, mobile, receiving date, MO qty, received qty and item code.',notdelivery:'Not delivered orders. Entry: store name, MO, order date, item code, qty and aging.',it:'IT issues. Entry: store name, issue type and SN (manual add or Excel attach, Download SN on every entry) with status.'};
 const STORES=['BAZ_Baran_TH','BER_Beawar_TH','BHTK_Tonk_TH','BTE_DS_Bharatpur','DHO_Dholpur','Jai_DS_KarniVihar','Jai_DS_Muralipura','Jai_DS_ShastriNagar','JDP_DS_MahaveerNagar','JLWC_Jhalawar_TH','KOT_DS_Kota','KSG_Kishangarh_TH','NGO_Nagaur','PTRD_DS_Bhiwadi','UDR_DS_KhedaCircle'];
 const STORE_ALIAS={'SFX_JAIPUR_SHASTRINAGAR':'Jai_DS_ShastriNagar','Jai_DS_Karnivihar':'Jai_DS_KarniVihar','Jai_DS_Murlipura':'Jai_DS_Muralipura','JDP_DS_MahaveerNagar Jodhpur':'JDP_DS_MahaveerNagar','PTRD_DS_BHIWADI':'PTRD_DS_Bhiwadi','UDR_DS_KHEDACIRCLE':'UDR_DS_KhedaCircle'};
-const SLA_DAYS={outward:2,s2w:3,mismatch:7,short:3,notdelivery:4,it:3};
+const SLA_DAYS={s2w:3,mismatch:7,short:3,notdelivery:4,it:3};
 function canonicalStore(n){return STORE_ALIAS[n]||n}
 const svgIcon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICON={
  dashboard:svgIcon('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>'),
- outward:svgIcon('<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>'),
  s2w:svgIcon('<path d="M2 6h12v11H2z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'),
  mismatch:svgIcon('<path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 12 4 4-4 4"/><path d="M21 16H8"/>'),
  short:svgIcon('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
@@ -550,10 +548,10 @@ async function persist(e){ if(sb){
 async function removeRemote(id){if(sb){const {error}=await sb.from('issue_entries').delete().eq('id',id);if(error)throw error}}
 function renderNav(){const tabs=[['dashboard','Dashboard'],...Object.entries(CATS).map(([k,v])=>[k,v.label])];
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${current===k?'active':''}" onclick="go('${k}')"><span class="nic">${ICON[k]}</span>${l}</button>`).join('')
- +`<div class="navsep"></div><button class="${current==='resolved'?'active':''}" onclick="go('resolved')"><span class="nic">${ICON.check}</span>Resolved Cases (${activeEntries().filter(e=>isResolved(e)).length})</button><button class="${current==='report'?'active':''}" onclick="go('report')"><span class="nic">${ICON.report}</span>Generate Report</button><button class="${current==='dataquality'?'active':''}" onclick="go('dataquality')"><span class="nic">${ICON.dataquality}</span>Data Quality</button>`;renderBottomNav();}
+ +`<div class="navsep"></div><button class="${current==='resolved'?'active':''}" onclick="go('resolved')"><span class="nic">${ICON.check}</span>Resolved Cases (${activeEntries().filter(e=>CATS[e.category]&&isResolved(e)).length})</button><button class="${current==='report'?'active':''}" onclick="go('report')"><span class="nic">${ICON.report}</span>Generate Report</button><button class="${current==='dataquality'?'active':''}" onclick="go('dataquality')"><span class="nic">${ICON.dataquality}</span>Data Quality</button>`;renderBottomNav();}
 
 function renderBottomNav(){const el=document.getElementById('bottomNav');if(!el)return;
- const resCount=activeEntries().filter(e=>isResolved(e)).length;
+ const resCount=activeEntries().filter(e=>CATS[e.category]&&isResolved(e)).length;
  el.innerHTML=`
  <button class="${current==='dashboard'?'active':''}" onclick="go('dashboard')" aria-label="Dashboard">${ICON.dashboard}<span>Dashboard</span></button>
  <button class="${current==='s2w'?'active':''}" onclick="go('s2w')" aria-label="S2W Dispatched">${ICON.s2w}<span>S2W</span></button>
@@ -581,7 +579,7 @@ function go(k){current=k;editing=null;showForm=false;filterStatus='All';search='
 function isResolved(e){return ['Resolved','Delivered','Inward Done'].includes(e.status)}
 function activeEntries(){return entries.filter(e=>!e.deleted_at)}
 function isOpen(e){return !isResolved(e)}
-function issueDate(e){const f=e.fields||{};const field={outward:'receiving_date',s2w:'dispatch_date',short:'receiving_date',notdelivery:'order_date'}[e.category];const d=field?f[field]:null;if(d){const t=new Date(d+'T00:00:00');if(!isNaN(t))return t}if(e.created_at){const c=new Date(e.created_at);if(!isNaN(c))return new Date(c.getFullYear(),c.getMonth(),c.getDate())}return null}
+function issueDate(e){const f=e.fields||{};const field={s2w:'dispatch_date',short:'receiving_date',notdelivery:'order_date'}[e.category];const d=field?f[field]:null;if(d){const t=new Date(d+'T00:00:00');if(!isNaN(t))return t}if(e.created_at){const c=new Date(e.created_at);if(!isNaN(c))return new Date(c.getFullYear(),c.getMonth(),c.getDate())}return null}
 function ageDays(e){const d=issueDate(e);if(!d)return null;const end=e.resolved_at?new Date(e.resolved_at):new Date();return Math.max(0,Math.floor((end-d)/86400000))}
 function dueDate(e){const d=issueDate(e);if(!d)return null;const x=new Date(d);x.setDate(x.getDate()+(SLA_DAYS[e.category]||3));return x}
 function fmtDate(d){return d?d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):''}
@@ -592,10 +590,10 @@ function sortOldest(a){return a.slice().sort((x,y)=>{const ox=isOpen(x)?0:1,oy=i
 function aging(e){const a=ageDays(e);return a===null?'':a+' days'}
 function render(){ if(loading&&!entries.length)return showSkeleton();
  if(loadError&&!entries.length){$('#view').innerHTML=`<div class="card empty"><h3>Entries could not be loaded</h3><p class="mut">${esc(loadError)}</p><button class="primary" onclick="load()">Retry</button></div>`;return;}
- if(current==='dashboard')return dashboard(); if(current==='resolved')return resolvedCases(); if(current==='report')return report(); if(current==='dataquality')return dataQuality(); category(current); }
+ if(current==='dashboard')return dashboard(); if(current==='resolved')return resolvedCases(); if(current==='report')return report(); if(current==='dataquality')return dataQuality(); if(CATS[current])return category(current); dashboard(); }
 let dashShowAll=false,dashWeeks=8;const dashHidden=new Set();
 function setDashWeeks(n){dashWeeks=[4,8,12].includes(+n)?+n:8;dashboard()}
-const CAT_COLORS={outward:'#2563EB',s2w:'#7C4DBE',mismatch:'#DC2626',short:'#D97706',notdelivery:'#0891B2',it:'#059669'};
+const CAT_COLORS={s2w:'#7C4DBE',mismatch:'#DC2626',short:'#D97706',notdelivery:'#0891B2',it:'#059669'};
 function entryCreated(e){const d=e.created_at?new Date(e.created_at):issueDate(e);return d&&!isNaN(d)?d:null}
 function resolvedDate(e){if(!isResolved(e))return null;
  if(e.resolved_at){const d=new Date(e.resolved_at);if(!isNaN(d))return d}
@@ -638,7 +636,7 @@ function dashTip(ev,el){let t=document.getElementById('dashTip');
 function dashTipHide(){const t=document.getElementById('dashTip');if(t)t.classList.remove('show')}
 function tipAttrs(text){return `data-tip="${esc(text)}" onmouseenter="dashTip(event,this)" onmousemove="dashTip(event,this)" onmouseleave="dashTipHide()" onclick="dashTip(event,this)"`}
 function toggleDashCat(k){dashHidden.has(k)?dashHidden.delete(k):dashHidden.add(k);dashboard()}
-function dashboard(){const act=activeEntries(),s=dashStats(act,new Date(),dashWeeks),del=entries.filter(e=>e.deleted_at);
+function dashboard(){const act=activeEntries().filter(e=>CATS[e.category]),s=dashStats(act,new Date(),dashWeeks),del=entries.filter(e=>e.deleted_at&&CATS[e.category]);
  const snTotal=act.reduce((n,e)=>n+entrySNCount(e),0);
  const fmt1=v=>v===null?'—':v.toFixed(1);
  /* attention insights, computed from real data */
@@ -772,7 +770,7 @@ function dashboard(){const act=activeEntries(),s=dashStats(act,new Date(),dashWe
  ${del.length?`<div class="panel"><h3>Deleted Entries</h3><p class="sub">Soft delete — restore anytime.</p>${del.map(e=>`<div class="latestrow"><div><div class="t">${esc(e.store_name)}</div><div class="m">${CATS[e.category].label} · Deleted ${esc((e.deleted_at||'').slice(0,10))}${e.deleted_by?' by '+esc(e.deleted_by):''}</div></div><button onclick="restoreEntry('${e.id}')">Restore</button></div>`).join('')}</div>`:''}
  </div>`;dashboardList();}
 function dashboardList(){const q=search.trim().toLowerCase();
- const a=activeEntries().filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q))
+ const a=activeEntries().filter(e=>CATS[e.category]&&(!q||JSON.stringify(e).toLowerCase().includes(q)))
   .sort((x,y)=>(entryCreated(y)||0)-(entryCreated(x)||0));
  const show=dashShowAll?a:a.slice(0,10);
  const el=$('#dashList');if(!el)return;
@@ -796,10 +794,6 @@ function snInputs(cat,e={}){const c=CATS[cat];if(!c.sn)return'';
   return `<label>Serial Numbers (required) — Add SN Manually (Serial Number, MO Number)</label><textarea name="serials" rows="6" placeholder="One per line: Serial Number, MO Number">${esc(lines)}</textarea>
   <label>Or Attach Excel Sheet (columns: Serial Number, MO Number)</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','s2w')">
   <div class="row" style="margin-top:8px"><button type="button" onclick="downloadSNFormat()">${ICON.download} Download SN Upload Format</button></div><p class="mut" id="snCount"></p>`;}
- if(cat==='outward'){const type=e.fields?.item_type||((e.serials||[]).length?'Serialized':'Non-Serialized');
-  return `<label>Item Type</label><select name="item_type" onchange="document.getElementById('outwardSN').style.display=this.value==='Serialized'?'':'none'"><option ${type==='Serialized'?'selected':''}>Serialized</option><option ${type==='Non-Serialized'?'selected':''}>Non-Serialized</option></select>
-  <div id="outwardSN" style="display:${type==='Serialized'?'':'none'}"><label>Enter Serial Numbers (required)</label><textarea name="serials" rows="5" placeholder="One SN per line, or paste Excel column">${esc((e.serials||[]).join('\n'))}</textarea>
-  <label>Or Attach Serial Numbers Excel Sheet</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','${cat}')"><p class="mut" id="snCount"></p></div>`;}
  return `<label>Serial Numbers (required) — Add SN Manually</label><textarea name="serials" rows="5" placeholder="One SN per line, or paste Excel column">${esc((e.serials||[]).join('\n'))}</textarea>
  <label>Or Attach Excel Sheet</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','${cat}')"><p class="mut" id="snCount"></p>`;}
 async function attachSN(input,target,cat){const file=input.files[0];if(!file)return;
@@ -971,10 +965,8 @@ async function saveEntry(ev,cat,moSel){const cancelledSel=moSel?.cancelled,doneS
  for(const k of ['receiving_date','dispatch_date','order_date'])if(fields[k]&&fields[k]>today){showToast('Entry not saved. Please correct:',['Date cannot be in future.']);return;}
  if(['Resolved','Delivered'].includes(status)&&!fields.remarks&&!(fd.get('new_comment')||'').trim()){showToast('Entry not saved. Please correct:',['Resolution remark is mandatory when status is Resolved / Done.']);return;}
  if(cat!=='s2w'&&status==='Inward Done'&&!fields.remarks&&!(fd.get('new_comment')||'').trim()){showToast('Entry not saved. Please correct:',['Resolution remark is mandatory when status is Resolved / Done.']);return;}
- if(cat==='outward'){fields.item_type=fd.get('item_type')||'Non-Serialized';}
  const parsed=cat==='s2w'?parseSNMO(fd.get('serials')):{serials:parseSN(fd.get('serials')),sn_mo:{}};
- const serials=(cat==='outward'&&fields.item_type!=='Serialized')?[]:parsed.serials,sn_mo=parsed.sn_mo,physical=parseSN(fd.get('physical_serials'));
- if(cat==='outward'&&fields.item_type==='Serialized'&&!serials.length){showToast('Entry not saved. Please correct:',['Serialized item selected — add SN manually or attach Excel sheet.']);return;}
+ const serials=parsed.serials,sn_mo=parsed.sn_mo,physical=parseSN(fd.get('physical_serials'));
  const old=editing?entries.find(x=>x.id===editing):null;
  if(cat==='s2w'&&(status==='Cancelled'||status==='Inward Done')&&moSel===undefined&&old?.status!==status){
   const mos=moList(fields.mo_number);
@@ -1006,7 +998,7 @@ async function saveEntry(ev,cat,moSel){const cancelledSel=moSel?.cancelled,doneS
  const dup=activeEntries().filter(x=>x.id!==(old?.id)&&x.category===cat&&x.store_name===store&&myMOs.length&&moList(x.fields?.mo_number).some(m=>myMOs.includes(m)));
  const dupSN=activeEntries().filter(x=>x.id!==(old?.id)&&[...(x.serials||[]),...(x.physical_serials||[])].some(sn=>mySN.has(sn)));
  if(dup.length&&!confirm('Duplicate warning: same MO already exists for this store ('+dup.map(x=>x.status).join(', ')+').\n\nOK = save anyway, Cancel = stop and edit the old entry.'))return;
- if(dupSN.length&&!confirm('Duplicate SN warning: some SN already exist in '+dupSN.map(x=>CATS[x.category].label).join(', ')+'. Save anyway?'))return;
+ if(dupSN.length&&!confirm('Duplicate SN warning: some SN already exist in '+dupSN.map(x=>CATS[x.category]?.label||x.category).join(', ')+'. Save anyway?'))return;
  delete fields.issue_id;
  let attachments=old?.attachments||[];
  try{const inp=ev.target.querySelector('[name="attachments"]');if(inp&&inp.files.length)attachments=await readAttachments(inp.files,attachments);}catch(err){return alert(err.message)}
@@ -1173,12 +1165,12 @@ function downloadPendingSN(id){const e=entries.find(x=>x.id===id);if(!e)return;c
  const rows=[['Store Name','Inward Pending MO','Serial Number','Status']];
  serialsForMos(e,pendingMos(e)).forEach(sn=>rows.push([e.store_name,(e.sn_mo&&e.sn_mo[sn])||(mos.length===1?mos[0]:''),sn,'Inward Pending']));
  download('Inward_Pending_SN_'+e.store_name+'.csv',csv(rows));}
-function downloadAllEntriesSN(){download('All_SN.csv',csv(snRows(activeEntries())))}
+function downloadAllEntriesSN(){download('All_SN.csv',csv(snRows(activeEntries().filter(e=>CATS[e.category]))))}
 function downloadAllSN(cat){download('All_SN_'+cat+'.csv',csv(snRows(activeEntries().filter(e=>e.category===cat&&isOpen(e)))))}
 
 let resolvedCat='All';
 function setResolvedCat(k){resolvedCat=k;render()}
-function resolvedCases(){const all=activeEntries().filter(e=>isResolved(e));
+function resolvedCases(){const all=activeEntries().filter(e=>CATS[e.category]&&isResolved(e));
  const snTotal=all.reduce((n,e)=>n+entrySNCount(e),0);
  $('#view').innerHTML=`<div class="pagehead"><div><h2>Resolved Cases</h2><p style="max-width:760px">All resolved cases from every category — Resolved, Delivered and Inward Done. These cases no longer appear in the category pendency lists. To reopen a case, change its status back to Pending.</p></div>
  <div class="row">${snTotal?`<button onclick="downloadResolvedSN()">${ICON.download} Download all SN (${snTotal})</button>`:''}</div></div>
@@ -1191,12 +1183,12 @@ function resolvedCases(){const all=activeEntries().filter(e=>isResolved(e));
  ${Object.entries(CATS).map(([k,v])=>`<button class="pillbtn ${resolvedCat===k?'active':''}" onclick="setResolvedCat('${k}')">${v.label} · ${all.filter(e=>e.category===k).length}</button>`).join('')}</div>
  <div id="resolvedList"></div>`;
  resolvedList();}
-function resolvedList(){const all=activeEntries().filter(e=>isResolved(e));
+function resolvedList(){const all=activeEntries().filter(e=>CATS[e.category]&&isResolved(e));
  const list=all.filter(e=>(resolvedCat==='All'||e.category===resolvedCat)&&(filterStatus==='All'||e.status===filterStatus)&&(!search||JSON.stringify(e).toLowerCase().includes(search.toLowerCase())))
   .sort((a,b)=>String(b.resolved_at||b.updated_at||b.created_at||'').localeCompare(String(a.resolved_at||a.updated_at||a.created_at||'')));
  const snShown=list.reduce((n,e)=>n+entrySNCount(e),0);
  $('#resolvedList').innerHTML=`<p class="showing">Showing ${list.length} of ${all.length} resolved cases · ${snShown} SN in shown cases</p>`+(list.length?list.map(e=>entryCard(e)).join(''):'<div class="card empty">No resolved cases found.</div>');}
-function downloadResolvedSN(){download('Resolved_SN.csv',csv(snRows(activeEntries().filter(e=>isResolved(e)))))}
+function downloadResolvedSN(){download('Resolved_SN.csv',csv(snRows(activeEntries().filter(e=>CATS[e.category]&&isResolved(e)))))}
 
 const DQ_TYPES={'invalid-mo':'Invalid MO','driver':'Driver Problem','vehicle':'Vehicle Problem','qty-mismatch':'Qty / SN Mismatch','unmapped-sn':'SN Without MO Mapping','garbage-sn':'Wrong Serial Number','missing-sn':'Missing Serial Numbers','missing-entered-by':'Missing Entered By','cancelled-mo':'Cancelled MO Problem','inward-done-mo':'Inward Done MO Problem'};
 function entryProblems(e){const f=e.fields||{},out=[],add=(t,m)=>out.push({type:t,msg:m});
@@ -1242,9 +1234,8 @@ function entryProblems(e){const f=e.fields||{},out=[],add=(t,m)=>out.push({type:
  }
  if(e.category==='mismatch'&&!(e.physical_serials||[]).length)add('missing-sn','Physical serial numbers are missing.');
  if(e.category==='it'&&!(e.serials||[]).length)add('missing-sn','Serial numbers are missing.');
- if(e.category==='outward'&&f.item_type==='Serialized'&&!(e.serials||[]).length)add('missing-sn','Serialized item but serial numbers are missing.');
  return out;}
-function dqRows(){return activeEntries().map(e=>({e,problems:entryProblems(e)})).filter(r=>r.problems.length)
+function dqRows(){return activeEntries().filter(e=>CATS[e.category]).map(e=>({e,problems:entryProblems(e)})).filter(r=>r.problems.length)
  .sort((a,b)=>b.problems.length-a.problems.length||String(b.e.created_at||'').localeCompare(String(a.e.created_at||'')));}
 function setDQ(k,v){if(k==='cat')dqCat=v;if(k==='store')dqStore=v;if(k==='problem')dqProblem=v;dataQuality();}
 function dataQuality(){const rows=dqRows();
@@ -1255,7 +1246,7 @@ function dataQuality(){const rows=dqRows();
  <div class="kpigrid">
   <div class="kpicard"><span class="kpiicon pend">${ICON.dataquality}</span><div><div class="kpi">${rows.length}</div><div class="kpilabel">Entries With Problems</div></div></div>
   <div class="kpicard"><span class="kpiicon total">${ICON.layers}</span><div><div class="kpi">${rows.reduce((n,r)=>n+r.problems.length,0)}</div><div class="kpilabel">Total Problems</div></div></div>
-  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${activeEntries().length-rows.length}</div><div class="kpilabel">Clean Entries</div></div></div></div>
+  <div class="kpicard"><span class="kpiicon done">${ICON.check}</span><div><div class="kpi">${activeEntries().filter(e=>CATS[e.category]).length-rows.length}</div><div class="kpilabel">Clean Entries</div></div></div></div>
  <div class="card" style="padding:14px 18px"><div class="chips" style="margin-top:0">
   <button class="chip ${dqProblem==='All'?'total':'pend'}" onclick="setDQ('problem','All')">All Problems · ${rows.length}</button>
   ${Object.entries(DQ_TYPES).filter(([t])=>byType[t]).map(([t,l])=>`<button class="chip ${dqProblem===t?'total':'cancel'}" onclick="setDQ('problem','${t}')">${l} · ${byType[t]}</button>`).join('')}
@@ -1288,7 +1279,7 @@ function report(){const stores=[...new Set([...STORES,...activeEntries().map(e=>
  <p id="rPreview" class="mut"></p><button class="primary" onclick="generateReport()">Generate Report & Download</button></div>`;
  ['rStore','rType','rStatus','rFrom','rTo','rSN'].forEach(id=>document.getElementById(id).onchange=previewReport);previewReport();}
 function reportEntries(){const store=$('#rStore').value,type=$('#rType').value,status=$('#rStatus').value,from=$('#rFrom').value,to=$('#rTo').value;
- return activeEntries().filter(e=>(!store||e.store_name===store)&&(type==='all'||type==='sn'||e.category===type)&&(status==='All'||e.status===status)&&(!from||(e.created_at||'').slice(0,10)>=from)&&(!to||(e.created_at||'').slice(0,10)<=to));}
+ return activeEntries().filter(e=>CATS[e.category]&&(!store||e.store_name===store)&&(type==='all'||type==='sn'||e.category===type)&&(status==='All'||e.status===status)&&(!from||(e.created_at||'').slice(0,10)>=from)&&(!to||(e.created_at||'').slice(0,10)<=to));}
 function previewReport(){const a=reportEntries();$('#rPreview').textContent=`Preview: ${a.length} entries · ${snRows(a).length-1} SN`;}
 function entryRows(list,includeSN){const rows=[['Store Name','Category','Status','Entered By','Age (days)','Due Date','Overdue','MO Number','Inward Pending MO','Inward Done MO','Inward Done SN Count','Cancelled MO','Cancelled SN Count','Item Code','Next Action','Remarks','Details','Serial Numbers']];
  list.forEach(e=>rows.push([e.store_name,CATS[e.category].label,e.status,e.fields?.entered_by||'',ageDays(e)??'',dueDate(e)?fmtDate(dueDate(e)):'',isOverdue(e)?'Yes':'No',e.fields?.mo_number||'',e.category==='s2w'&&(cancelledMos(e).length||inwardDoneMos(e).length)?pendingMos(e).join(', '):'',inwardDoneMos(e).join(', '),inwardDoneMos(e).length?inwardDoneSerials(e).length:'',cancelledMos(e).join(', '),cancelledMos(e).length?cancelledSerials(e).length:'',e.fields?.item_code||'',e.fields?.next_action||'',e.fields?.remarks||'',Object.entries(e.fields||{}).filter(([k])=>!['owner','priority','issue_id','cancelled_mos','inward_done_mos'].includes(k)).map(([k,v])=>k+': '+v).join(' | '),includeSN?[...visibleSerials(e),...(e.physical_serials||[])].join(' '):'']));return rows;}

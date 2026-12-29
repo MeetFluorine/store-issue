@@ -3,16 +3,16 @@
 Standalone static site for the official link, like Store View. No build step.
 
 ## Files
-- `site/index.html` — complete app (dashboard, 6 issue menus, Generate Report)
+- `site/index.html` — complete app (dashboard, 5 issue menus, Generate Report)
 - `site/config.js` — Supabase URL + anon key placeholder
 - `sql/01_schema.sql` — Supabase table, indexes and RLS policies
 
 ## Features
-- Dashboard KPIs, search, 6 category cards
-- Outward Pending, S2W Dispatched MO, Mismatched Deliveries, Short Deliveries, Not Delivery, IT Issue
+- Dashboard KPIs, search, 5 category cards
+- S2W Dispatched MO, Mismatched Deliveries, Short Deliveries, Not Delivery, IT Issue
 - Store Name required on every entry and shown clearly
 - Add Entry, status change/filter, edit, delete on every menu
-- SN manual add or Excel/CSV attach in Outward, S2W and Mismatch; per-entry and consolidated Download SN
+- SN manual add or Excel/CSV attach in S2W, Mismatch and IT Issue; per-entry and consolidated Download SN
 - Generate Report tab: store, report type, status, date range, Include SN, Excel/CSV download
 - English only, light Store View-style background
 

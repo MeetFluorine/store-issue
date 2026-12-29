@@ -1,7 +1,7 @@
 /* Store Issue Tracker service worker.
    Shell: cache-first. Page navigations: network-first (fresh UI when online,
    cached shell offline). Supabase API: network only, never cached (no stale data). */
-const CACHE = 'store-issue-v1';
+const CACHE = 'store-issue-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './shadowfax-logo.png', './favicon.png', './icon-192.png', './icon-512.png'];
 

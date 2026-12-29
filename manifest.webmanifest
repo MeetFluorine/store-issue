@@ -1,7 +1,7 @@
 {
   "name": "Shadowfax Store Issue Tracker",
   "short_name": "Issue Tracker",
-  "description": "Rajasthan store issue tracking — outward, S2W dispatch, mismatch, short, not delivery and IT issues.",
+  "description": "Rajasthan store issue tracking — S2W dispatch, mismatch, short, not delivery and IT issues.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
