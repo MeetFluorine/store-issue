@@ -443,6 +443,24 @@ html[data-theme="dark"] .dashTop{background:rgba(23,35,58,.9)}
 #installBanner .ib-btn{background:#F26522;border:0;color:#fff;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer;flex:0 0 auto}
 #installBanner .ib-x{background:transparent;border:0;color:#B9C6DA;font-size:18px;cursor:pointer;padding:6px;flex:0 0 auto}
 @media(min-width:821px){#installBanner{bottom:22px;left:auto;right:22px;margin:0}}
+
+/* Professional file pickers */
+.filepicker{border:1.5px dashed #B9C8DE;background:var(--hover);border-radius:14px;padding:18px;text-align:center;transition:border-color .15s,background .15s}
+.filepicker.drag{border-color:var(--total);background:var(--total-bg)}
+.filepicker .fpIcon{width:46px;height:46px;margin:0 auto 8px;border-radius:13px;background:var(--total-bg);color:var(--total);display:flex;align-items:center;justify-content:center;font-size:22px}
+.filepicker .fpTitle{font-weight:600}.filepicker .fpSub{color:var(--mut);font-size:12.5px;margin:3px 0 12px}
+.filepicker input[type=file]{display:none}
+.fpAttached{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.fpAttached .fpMeta{flex:1;min-width:0}.fpAttached .fpName{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fpAttached .fpSize{color:var(--mut);font-size:12px}
+.fpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px;text-align:left}
+.fpCard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fpCard img{width:100%;height:96px;object-fit:cover;display:block;background:var(--softline)}
+.fpCard .fpPdf{height:96px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--cancel-bg)}
+.fpCard .fpInfo{padding:8px 10px}.fpCard .fpName{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fpCard .fpSize{color:var(--mut);font-size:11.5px}
+.fpRemove{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border-radius:50%;background:rgba(15,26,48,.72);color:#fff;border:0;font-size:16px;line-height:1}
+.fpActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.fpError{color:var(--danger);font-size:12.5px;margin-top:8px;min-height:16px}
+@media(max-width:560px){.fpAttached{flex-wrap:wrap}.fpGrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div class="app">
 <aside id="sidebar">
@@ -787,16 +805,62 @@ function fieldInput(cat,f,val=''){const [name,label,type,opts]=f;
  if(name==='vehicle_no'||name==='vehicle')attrs=' placeholder="e.g. RJ14AB1234" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,\'\')"';
  if(type==='number')attrs=' min="0"';
  return `<label>${label}</label><input name="${name}" type="${type}" value="${esc(val)}"${attrs}>`;}
+
+let _podFiles=[],_podExisting=[],_podRemoved=new Set(),_snTarget='',_snCat='';
+function fmtSize(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function excelPicker(target,cat,label){return `<label>${label}</label><div class="filepicker" id="snPicker" ondragover="fpDrag(event,this)" ondragleave="this.classList.remove('drag')" ondrop="snDrop(event,'${target}','${cat}')">
+ <input type="file" id="snFile" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'${target}','${cat}')">
+ <div id="snEmpty"><div class="fpIcon">📊</div><div class="fpTitle">Drag &amp; drop Excel sheet here</div><div class="fpSub">.xlsx, .xls or .csv</div>
+ <button type="button" class="primary" onclick="document.getElementById('snFile').click()">Choose Excel File</button></div>
+ <div id="snAttached" class="hidden"></div><div class="fpError" id="snError"></div></div><p class="mut" id="snCount"></p>`;}
+function podPicker(e){const names=(e?.attachments||[]).length?e.attachments.map(a=>a.name):(e?.attachmentNames||[]);window._podExistingNames=names;
+ return `<label>Attachment — POD / Photo / Screenshot (max 3 files, 2 MB each)</label>
+ <div class="filepicker" id="podPicker" ondragover="fpDrag(event,this)" ondragleave="this.classList.remove('drag')" ondrop="podDrop(event)">
+ <input type="file" id="podFile" multiple accept="image/*,.pdf" onchange="podAdd(this.files);this.value=''">
+ <div class="fpIcon">📎</div><div class="fpTitle">Drag &amp; drop POD / photos here</div><div class="fpSub">Images or PDF · max 3 files · 2 MB each</div>
+ <div class="fpActions"><button type="button" class="primary" id="podChoose" onclick="document.getElementById('podFile').click()">Choose Files</button>
+ <button type="button" id="podRemoveAll" class="danger hidden" onclick="podRemoveAll()">Remove All</button></div>
+ <div class="fpGrid" id="podGrid"></div><div class="fpError" id="podError"></div></div>
+`;}
+function fpDrag(ev,el){ev.preventDefault();el.classList.add('drag');}
+function snDrop(ev,target,cat){ev.preventDefault();ev.currentTarget.classList.remove('drag');const f=ev.dataTransfer.files[0];if(f)attachSN({files:[f]},target,cat);}
+function podDrop(ev){ev.preventDefault();ev.currentTarget.classList.remove('drag');podAdd(ev.dataTransfer.files);}
+function podInit(){_podFiles=[];_podRemoved=new Set();_podExisting=window._podExistingNames||[];podRender();}
+function podCount(){return _podExisting.filter(n=>!_podRemoved.has(n)).length+_podFiles.length;}
+function podAdd(list){const err=document.getElementById('podError');err.textContent='';
+ for(const f of list){if(podCount()>=3){err.textContent='Maximum 3 files allowed.';break;}
+  if(f.size>2*1024*1024){err.textContent=f.name+' is larger than 2 MB.';continue;}
+  if(!(f.type.startsWith('image/')||f.type==='application/pdf'||/\.pdf$/i.test(f.name))){err.textContent=f.name+': only images or PDF allowed.';continue;}
+  _podFiles.push(f);}podRender();}
+function podRemove(i){_podFiles.splice(i,1);podRender();}
+function podRemoveExisting(name){_podRemoved.add(name);podRender();}
+function podRemoveAll(){_podFiles=[];_podExisting.forEach(n=>_podRemoved.add(n));podRender();}
+function podRender(){const g=document.getElementById('podGrid');if(!g)return;let h='';
+ _podExisting.filter(n=>!_podRemoved.has(n)).forEach(n=>{h+=`<div class="fpCard"><button type="button" class="fpRemove" aria-label="Remove ${esc(n)}" onclick="podRemoveExisting('${esc(n).replace(/'/g,"\\'")}')">&times;</button><div class="fpPdf">${/\.pdf$/i.test(n)?'📄':'🖼️'}</div><div class="fpInfo"><div class="fpName" title="${esc(n)}">${esc(n)}</div><div class="fpSize">Already attached</div></div></div>`;});
+ _podFiles.forEach((f,i)=>{const img=f.type.startsWith('image/')?`<img src="${URL.createObjectURL(f)}" alt="">`:`<div class="fpPdf">📄</div>`;
+  h+=`<div class="fpCard"><button type="button" class="fpRemove" aria-label="Remove ${esc(f.name)}" onclick="podRemove(${i})">&times;</button>${img}<div class="fpInfo"><div class="fpName" title="${esc(f.name)}">${esc(f.name)}</div><div class="fpSize">${fmtSize(f.size)}</div></div></div>`;});
+ g.innerHTML=h;const c=podCount();
+ document.getElementById('podChoose').textContent=c?'Add More Files ('+c+'/3)':'Choose Files';
+ document.getElementById('podChoose').disabled=c>=3;
+ document.getElementById('podRemoveAll').classList.toggle('hidden',!c);}
+function snShowAttached(file,count){const a=document.getElementById('snAttached'),e=document.getElementById('snEmpty');if(!a)return;
+ e.classList.add('hidden');a.classList.remove('hidden');
+ a.innerHTML=`<div class="fpAttached"><div class="fpIcon" style="margin:0">📊</div><div class="fpMeta"><div class="fpName" title="${esc(file.name)}">${esc(file.name)}</div><div class="fpSize">${fmtSize(file.size)} · ${count} SN read</div></div>
+ <button type="button" onclick="document.getElementById('snFile').click()">Replace</button>
+ <button type="button" class="danger" onclick="snRemove()">Remove</button></div>`;}
+function snRemove(){const i=document.getElementById('snFile');if(i)i.value='';
+ document.getElementById('snAttached').classList.add('hidden');document.getElementById('snEmpty').classList.remove('hidden');
+ const c=document.getElementById('snCount');if(c)c.textContent='';}
 function snInputs(cat,e={}){const c=CATS[cat];if(!c.sn)return'';
  if(c.sn==='physical')return `<label>Physical Serial Numbers (required)</label><textarea name="physical_serials" rows="5" placeholder="One SN per line">${esc((e.physical_serials||[]).join('\n'))}</textarea>
- <label>Attach Excel Sheet (Physical SN)</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'physical_serials','${cat}')"><p class="mut" id="snCount"></p>`;
+ ${excelPicker('physical_serials',cat,'Attach Excel Sheet (Physical SN)')}`;
  if(cat==='s2w'){const lines=(e.serials||[]).map(sn=>e.sn_mo&&e.sn_mo[sn]?sn+', '+e.sn_mo[sn]:sn).join('\n');
   return `<label>Serial Numbers (required) — Add SN Manually (Serial Number, MO Number)</label><textarea name="serials" rows="6" placeholder="One per line: Serial Number, MO Number">${esc(lines)}</textarea>
-  <label>Or Attach Excel Sheet (columns: Serial Number, MO Number)</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','s2w')">
-  <div class="row" style="margin-top:8px"><button type="button" onclick="downloadSNFormat()">${ICON.download} Download SN Upload Format</button></div><p class="mut" id="snCount"></p>`;}
+  ${excelPicker('serials','s2w','Or Attach Excel Sheet (columns: Serial Number, MO Number)')}
+  <div class="row" style="margin-top:8px"><button type="button" onclick="downloadSNFormat()">${ICON.download} Download SN Upload Format</button></div>`;}
  return `<label>Serial Numbers (required) — Add SN Manually</label><textarea name="serials" rows="5" placeholder="One SN per line, or paste Excel column">${esc((e.serials||[]).join('\n'))}</textarea>
- <label>Or Attach Excel Sheet</label><input type="file" accept=".xlsx,.xls,.csv" onchange="attachSN(this,'serials','${cat}')"><p class="mut" id="snCount"></p>`;}
-async function attachSN(input,target,cat){const file=input.files[0];if(!file)return;
+ ${excelPicker('serials',cat,'Or Attach Excel Sheet')}`;}
+async function attachSN(input,target,cat){const file=input.files[0];if(!file)return;const _err=document.getElementById('snError');if(_err)_err.textContent='';if(!/\.(xlsx|xls|csv)$/i.test(file.name)){if(_err)_err.textContent='Only .xlsx, .xls or .csv file allowed.';return;}
  try{let rows=[];
   if(file.name.toLowerCase().endsWith('.csv')){rows=(await file.text()).split(/\r?\n/).filter(x=>x.trim()).map(l=>l.split(/[,\t;]/).map(x=>x.trim()));}
   else{if(!window.XLSX)throw new Error('Excel library not loaded; use CSV');const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).map(r=>r.map(x=>String(x).trim()));}
@@ -808,12 +872,12 @@ async function attachSN(input,target,cat){const file=input.files[0];if(!file)ret
    const pairs=rows.slice(start).filter(r=>r[si]).map(r=>[r[si],r[mi]||'']);
    const existing=parseSNMO(ta.value);pairs.forEach(([sn,mo])=>{if(!existing.serials.includes(sn))existing.serials.push(sn);if(mo)existing.sn_mo[sn]=mo;});
    ta.value=existing.serials.map(sn=>existing.sn_mo[sn]?sn+', '+existing.sn_mo[sn]:sn).join('\n');
-   alert(pairs.length+' SN read from sheet with MO mapping');
+   snShowAttached(file,pairs.length);
   }else{
    const vals=parseSN(rows.flat().join('\n'));
-   ta.value=[...new Set([...parseSN(ta.value),...vals])].join('\n');alert(vals.length+' SN read from sheet');
+   ta.value=[...new Set([...parseSN(ta.value),...vals])].join('\n');snShowAttached(file,vals.length);
   }}
- catch(err){alert('Could not read sheet: '+err.message)} }
+ catch(err){const e2=document.getElementById('snError');if(e2)e2.textContent='Could not read sheet: '+err.message;else alert('Could not read sheet: '+err.message)} }
 
 function moList(v){return [...new Set(String(v||'').split(/[,\s;]+/).map(x=>x.trim()).filter(Boolean))]}
 function parseSNMO(t){const serials=[],sn_mo={};String(t||'').split(/\n+/).forEach(line=>{line=line.trim();if(!line)return;const parts=line.split(/[,\t;]+/).map(x=>x.trim()).filter(Boolean);
@@ -919,7 +983,7 @@ function entryFormHtml(cat,e,modal){const c=CATS[cat];return `${modal?'':'<div c
  <div><label>Remarks ${''}</label><input name="remarks" placeholder="Mandatory when Resolved / Done" value="${esc(e?.fields?.remarks||'')}"></div></div>
  <p class="mut" style="margin:10px 2px 0">SLA: ${SLA_DAYS[cat]} days from issue date · Due date auto-calculates on the card.</p>
  ${snInputs(cat,e||{})}
- ${cat!=='mismatch'?`<label>Attachment — POD / Photo / Screenshot (max 3 files, 2 MB each)</label><input type="file" name="attachments" multiple accept="image/*,.pdf">${((e?.attachments||[]).length||(e?.attachmentNames||[]).length)?`<p class="mut">Already attached: ${((e.attachments||[]).length?e.attachments.map(a=>a.name):e.attachmentNames).map(n=>esc(n)).join(', ')}</p>`:''}`:''}
+ ${cat!=='mismatch'?podPicker(e):''}
  <label>Add Comment (saved in history, never overwritten)</label><textarea name="new_comment" rows="2" placeholder="Update for this issue..."></textarea><div class="row formActions" style="margin-top:14px"><button class="primary" type="submit">${e?'Save Changes':'Add Entry'}</button><button type="button" onclick="${modal?'closeEditModal()':'toggleForm()'}">Cancel</button></div></form>${modal?'':'</div>'}`;}
 function category(cat){const c=CATS[cat];const e=null;const open=showForm&&!editing;
  const all=activeEntries().filter(x=>x.category===cat&&isOpen(x));const snTotal=all.reduce((n,x)=>n+entrySNCount(x),0);
@@ -932,7 +996,7 @@ function category(cat){const c=CATS[cat];const e=null;const open=showForm&&!edit
  ${openStatuses(cat).map(s=>`<button class="pillbtn ${filterStatus===s?'active':''}" onclick="setFilter('${s}')">${s} · ${all.filter(x=>x.status===s).length}</button>`).join('')}</div>
  <p class="mut" style="margin:0 2px 10px">Only pending / open cases are shown here. Resolved cases move to the <b>Resolved Cases</b> menu.</p>
  <div id="catList"></div>`;
- if(open){$('#entryForm').onsubmit=ev=>saveEntry(ev,cat);const sel=document.querySelector('[name="issue_type"]');if(sel)toggleOtherIssue(sel);}
+ if(open){podInit();$('#entryForm').onsubmit=ev=>saveEntry(ev,cat);const sel=document.querySelector('[name="issue_type"]');if(sel)toggleOtherIssue(sel);}
  categoryList(cat);}
 function categoryList(cat){const all=activeEntries().filter(x=>x.category===cat&&isOpen(x));
  const list=sortOldest(all.filter(x=>(filterStatus==='All'||x.status===filterStatus)&&(!search||JSON.stringify(x).toLowerCase().includes(search.toLowerCase()))));
@@ -1001,7 +1065,9 @@ async function saveEntry(ev,cat,moSel){const cancelledSel=moSel?.cancelled,doneS
  if(dupSN.length&&!confirm('Duplicate SN warning: some SN already exist in '+dupSN.map(x=>CATS[x.category]?.label||x.category).join(', ')+'. Save anyway?'))return;
  delete fields.issue_id;
  let attachments=old?.attachments||[];
- try{const inp=ev.target.querySelector('[name="attachments"]');if(inp&&inp.files.length)attachments=await readAttachments(inp.files,attachments);}catch(err){return alert(err.message)}
+ try{if(old&&_podRemoved.size&&old.attachmentsLoaded===false)attachments=await fetchAttachments(old);
+  attachments=attachments.filter(a=>!_podRemoved.has(a.name));
+  if(_podFiles.length)attachments=await readAttachments(_podFiles,attachments);}catch(err){return alert(err.message)}
  const now=new Date().toISOString();
  const comments=[...(old?.comments||[])];const nc=(fd.get('new_comment')||'').trim();
  if(nc)comments.push({text:nc,by:fields.entered_by,at:now});
@@ -1012,7 +1078,7 @@ async function saveEntry(ev,cat,moSel){const cancelledSel=moSel?.cancelled,doneS
   const nSn=serials.filter(sn=>sel.includes(String(sn_mo[sn]||(moList(fields.mo_number).length===1?moList(fields.mo_number)[0]:'')))).length;
   comments.push({text:label+' MO: '+sel.join(', ')+' ('+nSn+' serial numbers).',by:fields.entered_by,at:now});
   history.push({action:label+' MO selected: '+sel.join(', '),by:fields.entered_by,at:now});}
- const e={id:old?.id||uid(),category:cat,store_name:store,status,fields,serials,system_serials:old?.system_serials||[],physical_serials:physical,sn_mo,comments,attachments,attachmentsLoaded:old?old.attachmentsLoaded!==false:true,attachmentNames:old?.attachmentNames||[],history,deleted_at:null,deleted_by:'',resolved_at:['Resolved','Delivered','Inward Done'].includes(status)?(old?.resolved_at||now):null,created_at:old?.created_at||now};
+ const e={id:old?.id||uid(),category:cat,store_name:store,status,fields,serials,system_serials:old?.system_serials||[],physical_serials:physical,sn_mo,comments,attachments,attachmentsLoaded:old?old.attachmentsLoaded!==false:true,attachmentNames:attachments.map(a=>a.name),history,deleted_at:null,deleted_by:'',resolved_at:['Resolved','Delivered','Inward Done'].includes(status)?(old?.resolved_at||now):null,created_at:old?.created_at||now};
  if(cat==='s2w')fields.qty=(cancelledMos(e).length||inwardDoneMos(e).length)?(e.serials||[]).length:visibleSerials(e).length;
  try{await persist(e);try{localStorage.setItem('issueTrackerEnteredBy',fields.entered_by)}catch(err){}
   if(old)entries=entries.map(x=>x.id===e.id?e:x);else entries.unshift(e);if(!sb)saveLocal();const wasModal=!!document.getElementById('editModal');const y=wasModal?modalScrollY:window.scrollY;editing=null;showForm=false;removeEditModal();render();window.scrollTo(0,y);showToast(old?'Entry updated':'Entry added',[e.store_name+' · '+CATS[cat].label+' · '+status],'success');}catch(err){alert(err.message)}}
@@ -1114,7 +1180,7 @@ function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;editing=i
  bd.innerHTML=`<div class="modalCard" role="dialog" aria-modal="true" aria-label="Edit Entry"><div class="modalHead"><div><h3>Edit Entry</h3><div class="mut">${esc(e.store_name)} · ${CATS[e.category].label}</div></div><button type="button" class="modalClose" aria-label="Close" onclick="closeEditModal()">&times;</button></div><div class="modalBody">${entryFormHtml(e.category,e,true)}</div></div>`;
  bd.addEventListener('mousedown',ev=>{if(ev.target===bd)closeEditModal();});
  document.body.appendChild(bd);document.body.classList.add('modalopen');
- const form=bd.querySelector('#entryForm');form.onsubmit=ev=>saveEntry(ev,e.category);
+ const form=bd.querySelector('#entryForm');podInit();form.onsubmit=ev=>saveEntry(ev,e.category);
  const sel=bd.querySelector('[name="issue_type"]');if(sel)toggleOtherIssue(sel);
  bd.querySelector('.modalClose').focus({preventScroll:true});}
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;const cm=document.getElementById('moModal');if(cm){cm.querySelector('#moClose')?.click();return;}if(document.getElementById('editModal'))closeEditModal();});
